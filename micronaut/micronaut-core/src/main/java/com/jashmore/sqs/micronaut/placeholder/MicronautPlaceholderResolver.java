@@ -11,6 +11,6 @@ public class MicronautPlaceholderResolver implements PlaceholderResolver {
 
     @Override
     public String resolvePlaceholders(String text) {
-        return environment.getPlaceholderResolver().resolveRequiredPlaceholders(text);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

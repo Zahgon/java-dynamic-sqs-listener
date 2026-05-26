@@ -28,22 +28,13 @@ public class SqsListenerXrayConfiguration {
     @Qualifier("sqsXrayRecorder")
     @ConditionalOnMissingBean(name = "sqsXrayRecorder")
     public AWSXRayRecorder sqsXrayRecorder() {
-        return AWSXRay.getGlobalRecorder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Bean
     @ConditionalOnMissingBean
-    public BasicXrayMessageProcessingDecorator xrayMessageDecorator(
-        @Qualifier("sqsXrayRecorder") final AWSXRayRecorder recorder,
-        @Value("${spring.application.name:service}") final String applicationName
-    ) {
-        return new BasicXrayMessageProcessingDecorator(
-            BasicXrayMessageProcessingDecorator.Options
-                .builder()
-                .recorder(recorder)
-                .segmentNamingStrategy(new StaticDecoratorSegmentNamingStrategy(applicationName))
-                .build()
-        );
+    public BasicXrayMessageProcessingDecorator xrayMessageDecorator(@Qualifier("sqsXrayRecorder") final AWSXRayRecorder recorder, @Value("${spring.application.name:service}") final String applicationName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Configuration
@@ -53,41 +44,24 @@ public class SqsListenerXrayConfiguration {
         @Bean
         @ConditionalOnMissingBean
         public SqsAsyncClient sqsAsyncClient() {
-            return SqsAsyncClient.create();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Bean
         @ConditionalOnMissingBean
-        public ClientSegmentNamingStrategy clientSegmentNamingStrategy(
-            @Value("${spring.application.name:service}") final String applicationName
-        ) {
-            return new StaticClientSegmentNamingStrategy(applicationName);
+        public ClientSegmentNamingStrategy clientSegmentNamingStrategy(@Value("${spring.application.name:service}") final String applicationName) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Bean
         @ConditionalOnMissingBean
         public ClientSegmentMutator clientSegmentMutator() {
-            return new UnsampledClientSegmentMutator();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Bean
-        public SqsAsyncClientProvider xraySqsAsyncClientProvider(
-            final SqsAsyncClient defaultClient,
-            @Qualifier("sqsXrayRecorder") final AWSXRayRecorder recorder,
-            final ClientSegmentNamingStrategy clientSegmentNamingStrategy,
-            final ClientSegmentMutator clientSegmentMutator
-        ) {
-            final XrayWrappedSqsAsyncClient xrayDefaultClient = new XrayWrappedSqsAsyncClient(
-                XrayWrappedSqsAsyncClient.Options
-                    .builder()
-                    .delegate(defaultClient)
-                    .recorder(recorder)
-                    .segmentNamingStrategy(clientSegmentNamingStrategy)
-                    .segmentMutator(clientSegmentMutator)
-                    .build()
-            );
-
-            return new DefaultSqsAsyncClientProvider(xrayDefaultClient);
+        public SqsAsyncClientProvider xraySqsAsyncClientProvider(final SqsAsyncClient defaultClient, @Qualifier("sqsXrayRecorder") final AWSXRayRecorder recorder, final ClientSegmentNamingStrategy clientSegmentNamingStrategy, final ClientSegmentMutator clientSegmentMutator) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

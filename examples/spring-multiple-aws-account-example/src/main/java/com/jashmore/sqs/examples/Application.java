@@ -18,7 +18,7 @@ import software.amazon.awssdk.services.sqs.SqsAsyncClient;
 public class Application {
 
     public static void main(String[] args) {
-        SpringApplication.run(Application.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -29,9 +29,6 @@ public class Application {
      */
     @Bean
     public SqsAsyncClientProvider sqsAsyncClientProvider() throws InterruptedException {
-        final Map<String, SqsAsyncClient> clientsMap = new HashMap<>();
-        clientsMap.put("firstClient", new ElasticMqSqsAsyncClient("firstClientQueue"));
-        clientsMap.put("secondClient", new ElasticMqSqsAsyncClient("secondClientQueue"));
-        return new DefaultSqsAsyncClientProvider(null, clientsMap);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

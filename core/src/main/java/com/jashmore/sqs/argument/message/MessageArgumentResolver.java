@@ -16,15 +16,11 @@ public class MessageArgumentResolver implements ArgumentResolver<Message> {
 
     @Override
     public boolean canResolveParameter(final MethodParameter methodParameter) {
-        return methodParameter.getParameter().getType() == Message.class;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Message resolveArgumentForParameter(
-        final QueueProperties queueProperties,
-        final MethodParameter methodParameter,
-        final Message message
-    ) throws ArgumentResolutionException {
-        return message;
+    public Message resolveArgumentForParameter(final QueueProperties queueProperties, final MethodParameter methodParameter, final Message message) throws ArgumentResolutionException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

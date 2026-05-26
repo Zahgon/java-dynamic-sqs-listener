@@ -11,6 +11,7 @@ import software.amazon.awssdk.services.sqs.model.Message;
  */
 @NotThreadSafe
 public interface AutoVisibilityExtenderMessageProcessingDecoratorProperties {
+
     /**
      * Determine the length of time the visibility timeout for the message should be extended to.
      *
@@ -42,7 +43,7 @@ public interface AutoVisibilityExtenderMessageProcessingDecoratorProperties {
      * @return the buffer time before the visibility timeout expires to try and extend the visibility
      */
     default Duration bufferDuration() {
-        return Duration.ofSeconds(2);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -55,7 +56,7 @@ public interface AutoVisibilityExtenderMessageProcessingDecoratorProperties {
      * @return the visibility timeout for this message
      */
     default Duration visibilityTimeout(final Message message) {
-        return visibilityTimeout();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -69,6 +70,6 @@ public interface AutoVisibilityExtenderMessageProcessingDecoratorProperties {
      * @param message the message that has finished processing.
      */
     default void messageDoneProcessing(final Message message) {
-        // override if desired
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

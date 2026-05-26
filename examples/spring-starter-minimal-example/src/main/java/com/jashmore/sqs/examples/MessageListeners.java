@@ -14,6 +14,6 @@ public class MessageListeners {
 
     @QueueListener(value = "myQueueName")
     public void listener(@Payload final String payload) {
-        log.info("Message received: {}", payload);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

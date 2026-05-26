@@ -24,23 +24,6 @@ public class MessageListeners {
     @SuppressWarnings("unused")
     @QueueListener(identifier = "queue", value = "${sqs.queue.url}")
     public CompletableFuture<Void> sqsListener(final Message message) {
-        final Entity currentTraceEntity = AWSXRay.getTraceEntity();
-        final Segment currentSegment = AWSXRay.getCurrentSegment();
-        if (currentSegment == null) {
-            throw new RuntimeException("Expected segment");
-        }
-        log.info("Segment ID: {}", currentSegment.getTraceId());
-        return CompletableFuture.runAsync(() -> {
-            AWSXRay.setTraceEntity(currentTraceEntity);
-            try {
-                someService.someMethod();
-            } catch (final InterruptedException interruptedException) {
-                Thread.currentThread().interrupt();
-                throw new RuntimeException(interruptedException);
-            } finally {
-                log.info("Done");
-                AWSXRay.clearTraceEntity();
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

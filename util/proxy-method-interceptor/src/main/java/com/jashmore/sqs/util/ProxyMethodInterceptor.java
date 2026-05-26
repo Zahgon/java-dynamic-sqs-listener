@@ -20,10 +20,7 @@ public class ProxyMethodInterceptor<T> implements MethodInterceptor {
 
     @Override
     public Object intercept(Object object, Method method, Object[] args, MethodProxy methodProxy) throws Throwable {
-        System.out.println("BEFORE");
-        method.invoke(original, args);
-        System.out.println("AFTER");
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -36,6 +33,6 @@ public class ProxyMethodInterceptor<T> implements MethodInterceptor {
      */
     @SuppressWarnings("unchecked")
     public static <S> S wrapObject(final S original, final Class<S> clazz) {
-        return (S) Enhancer.create(clazz, new ProxyMethodInterceptor<>(original));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

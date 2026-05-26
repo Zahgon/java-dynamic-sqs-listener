@@ -44,18 +44,17 @@ public class MessageProcessingContext {
     @Nullable
     @SuppressWarnings("unchecked")
     public <T> T getAttribute(final String key) {
-        return (T) attributes.get(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Helper method to set an attribute with the given key.
-     *MessageProcessingDecorat
-     * @param key   the key of the attribute
-     * @param value the value to set for the attribute
-     * @return this object for further chaining if necessary
+     *  Helper method to set an attribute with the given key.
+     * MessageProcessingDecorat
+     *  @param key   the key of the attribute
+     *  @param value the value to set for the attribute
+     *  @return this object for further chaining if necessary
      */
     public MessageProcessingContext setAttribute(final String key, @Nullable final Object value) {
-        attributes.put(key, value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -29,45 +29,31 @@ public class AvroSqsSpringCloudSchemaRegistryConfiguration {
     @Bean
     @ConditionalOnMissingBean
     public AvroSchemaServiceManager avroSchemaServiceManager() {
-        return new AvroSchemaServiceManagerImpl();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Bean
     @ConditionalOnMissingBean
     public ConsumerSchemaRetriever<Schema> consumerSchemaProvider(final AvroSpringCloudSchemaProperties avroSpringCloudSchemaProperties) {
-        return new AvroClasspathConsumerSchemaRetriever(
-            avroSpringCloudSchemaProperties.getSchemaImports(),
-            avroSpringCloudSchemaProperties.getSchemaLocations()
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Bean
     @ConditionalOnMissingBean
     public ProducerSchemaRetriever<Schema> producerSchemaProvider(final SchemaRegistryClient schemaRegistryClient) {
-        return new InMemoryCachingProducerSchemaRetriever<>(new AvroSchemaRegistryProducerSchemaRetriever(schemaRegistryClient));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Bean
     @ConditionalOnMissingBean
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
     public MessagePayloadDeserializer<Schema> schemaMessageTransformer(final AvroSchemaServiceManager avroSchemaServiceManager) {
-        return new AvroMessagePayloadDeserializer(avroSchemaServiceManager);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Bean
     @ConditionalOnMissingBean
-    public SpringCloudSchemaArgumentResolver<Schema> springCloudSchemaArgumentResolver(
-        final SchemaReferenceExtractor schemaReferenceExtractor,
-        final ConsumerSchemaRetriever<Schema> consumerSchemaRetriever,
-        final ProducerSchemaRetriever<Schema> producerSchemaProvider,
-        final MessagePayloadDeserializer<Schema> messagePayloadDeserializer
-    ) {
-        return new SpringCloudSchemaArgumentResolver<>(
-            schemaReferenceExtractor,
-            consumerSchemaRetriever,
-            producerSchemaProvider,
-            messagePayloadDeserializer,
-            SpringCloudSchemaRegistryPayload.class
-        );
+    public SpringCloudSchemaArgumentResolver<Schema> springCloudSchemaArgumentResolver(final SchemaReferenceExtractor schemaReferenceExtractor, final ConsumerSchemaRetriever<Schema> consumerSchemaRetriever, final ProducerSchemaRetriever<Schema> producerSchemaProvider, final MessagePayloadDeserializer<Schema> messagePayloadDeserializer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

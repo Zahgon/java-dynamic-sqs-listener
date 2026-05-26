@@ -63,7 +63,7 @@ public class QueueListenerConfiguration {
     @Bean(destroyMethod = "close")
     @ConditionalOnMissingBean({ SqsAsyncClient.class, SqsAsyncClientProvider.class })
     public SqsAsyncClient sqsAsyncClient() {
-        return SqsAsyncClient.create();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -83,7 +83,7 @@ public class QueueListenerConfiguration {
     @Bean
     @ConditionalOnMissingBean({ SqsAsyncClientProvider.class })
     public SqsAsyncClientProvider sqsAsyncClientProvider(final SqsAsyncClient defaultClient) {
-        return new DefaultSqsAsyncClientProvider(defaultClient, Collections.emptyMap());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -120,7 +120,7 @@ public class QueueListenerConfiguration {
          */
         @Bean
         public ArgumentResolverService defaultArgumentResolverService(final List<ArgumentResolver<?>> argumentResolvers) {
-            return new DelegatingArgumentResolverService(argumentResolvers);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
@@ -132,37 +132,34 @@ public class QueueListenerConfiguration {
             @Bean
             @ConditionalOnMissingBean
             public SqsListenerObjectMapperSupplier objectMapperSupplier(@Autowired(required = false) final ObjectMapper objectMapper) {
-                final ObjectMapper actualObjectMapper = (objectMapper != null) ? objectMapper : new ObjectMapper();
-                return () -> actualObjectMapper;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Bean
             @ConditionalOnMissingBean(PayloadArgumentResolver.class)
             public PayloadArgumentResolver payloadArgumentResolver(final SqsListenerObjectMapperSupplier objectMapperSupplier) {
-                return new PayloadArgumentResolver(new JacksonPayloadMapper(objectMapperSupplier.get()));
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Bean
             public MessageIdArgumentResolver messageIdArgumentResolver() {
-                return new MessageIdArgumentResolver();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Bean
             public MessageSystemAttributeArgumentResolver messageSystemAttributeArgumentResolver() {
-                return new MessageSystemAttributeArgumentResolver();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Bean
             @ConditionalOnMissingBean(MessageAttributeArgumentResolver.class)
-            public MessageAttributeArgumentResolver messageAttributeArgumentResolver(
-                final SqsListenerObjectMapperSupplier objectMapperSupplier
-            ) {
-                return new MessageAttributeArgumentResolver(objectMapperSupplier.get());
+            public MessageAttributeArgumentResolver messageAttributeArgumentResolver(final SqsListenerObjectMapperSupplier objectMapperSupplier) {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Bean
             public MessageArgumentResolver messageArgumentResolver() {
-                return new MessageArgumentResolver();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }
@@ -170,7 +167,7 @@ public class QueueListenerConfiguration {
     @Bean
     @ConditionalOnMissingBean(PlaceholderResolver.class)
     public PlaceholderResolver placeholderResolver(final Environment environment) {
-        return new SpringPlaceholderResolver(environment);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -182,7 +179,7 @@ public class QueueListenerConfiguration {
     @Bean
     @ConditionalOnMissingBean(QueueResolver.class)
     public QueueResolver queueResolver(final PlaceholderResolver placeholderResolver) {
-        return new DefaultPlaceholderQueueResolver(placeholderResolver);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -204,7 +201,7 @@ public class QueueListenerConfiguration {
         @Bean
         @ConditionalOnMissingBean(SpringMessageListenerContainerCoordinatorProperties.class)
         public SpringMessageListenerContainerCoordinatorProperties defaultMessageListenerContainerCoordinatorProperties() {
-            return StaticSpringMessageListenerContainerCoordinatorProperties.builder().isAutoStartContainersEnabled(true).build();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
@@ -218,11 +215,8 @@ public class QueueListenerConfiguration {
          * @return the default {@link MessageListenerContainerCoordinator}
          */
         @Bean
-        public MessageListenerContainerCoordinator messageListenerContainerCoordinator(
-            final SpringMessageListenerContainerCoordinatorProperties properties,
-            final List<MessageListenerContainerFactory> messageListenerContainerFactories
-        ) {
-            return new SpringMessageListenerContainerCoordinator(properties, messageListenerContainerFactories);
+        public MessageListenerContainerCoordinator messageListenerContainerCoordinator(final SpringMessageListenerContainerCoordinatorProperties properties, final List<MessageListenerContainerFactory> messageListenerContainerFactories) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
@@ -234,18 +228,13 @@ public class QueueListenerConfiguration {
         public static class MessageProcessingDecoratorFactories {
 
             @Bean
-            public DecoratingMessageProcessorFactory decoratingMessageProcessorFactory(
-                final List<MessageProcessingDecorator> globalDecorators,
-                final List<MessageProcessingDecoratorFactory<? extends MessageProcessingDecorator>> messageProcessingDecoratorFactories
-            ) {
-                return new DecoratingMessageProcessorFactory(globalDecorators, messageProcessingDecoratorFactories);
+            public DecoratingMessageProcessorFactory decoratingMessageProcessorFactory(final List<MessageProcessingDecorator> globalDecorators, final List<MessageProcessingDecoratorFactory<? extends MessageProcessingDecorator>> messageProcessingDecoratorFactories) {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Bean
-            public AutoVisibilityExtenderMessageProcessingDecoratorFactory autoVisibilityExtendMessageProcessingDecoratorFactory(
-                final PlaceholderResolver placeholderResolver
-            ) {
-                return new AutoVisibilityExtenderMessageProcessingDecoratorFactory(placeholderResolver);
+            public AutoVisibilityExtenderMessageProcessingDecoratorFactory autoVisibilityExtendMessageProcessingDecoratorFactory(final PlaceholderResolver placeholderResolver) {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
@@ -261,70 +250,34 @@ public class QueueListenerConfiguration {
             @Bean
             @ConditionalOnMissingBean(QueueListenerParser.class)
             public QueueListenerParser queueListenerParser(final PlaceholderResolver placeholderResolver) {
-                return new QueueListenerParser(placeholderResolver);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Bean
-            public MessageListenerContainerFactory basicMessageListenerContainerFactory(
-                final ArgumentResolverService argumentResolverService,
-                final SqsAsyncClientProvider sqsAsyncClientProvider,
-                final QueueResolver queueResolver,
-                final QueueListenerParser queueListenerParser,
-                final DecoratingMessageProcessorFactory decoratingMessageProcessorFactory
-            ) {
-                return new BasicAnnotationMessageListenerContainerFactory(
-                    argumentResolverService,
-                    sqsAsyncClientProvider,
-                    queueResolver,
-                    queueListenerParser,
-                    decoratingMessageProcessorFactory
-                );
+            public MessageListenerContainerFactory basicMessageListenerContainerFactory(final ArgumentResolverService argumentResolverService, final SqsAsyncClientProvider sqsAsyncClientProvider, final QueueResolver queueResolver, final QueueListenerParser queueListenerParser, final DecoratingMessageProcessorFactory decoratingMessageProcessorFactory) {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Bean
             @ConditionalOnMissingBean(PrefetchingQueueListenerParser.class)
             public PrefetchingQueueListenerParser prefetchingQueueListenerParser(final PlaceholderResolver placeholderResolver) {
-                return new PrefetchingQueueListenerParser(placeholderResolver);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Bean
-            public MessageListenerContainerFactory prefetchingMessageListenerContainerFactory(
-                final ArgumentResolverService argumentResolverService,
-                final SqsAsyncClientProvider sqsAsyncClientProvider,
-                final QueueResolver queueResolver,
-                final PrefetchingQueueListenerParser prefetchingQueueListenerParser,
-                final DecoratingMessageProcessorFactory decoratingMessageProcessorFactory
-            ) {
-                return new PrefetchingAnnotationMessageListenerContainerFactory(
-                    argumentResolverService,
-                    sqsAsyncClientProvider,
-                    queueResolver,
-                    prefetchingQueueListenerParser,
-                    decoratingMessageProcessorFactory
-                );
+            public MessageListenerContainerFactory prefetchingMessageListenerContainerFactory(final ArgumentResolverService argumentResolverService, final SqsAsyncClientProvider sqsAsyncClientProvider, final QueueResolver queueResolver, final PrefetchingQueueListenerParser prefetchingQueueListenerParser, final DecoratingMessageProcessorFactory decoratingMessageProcessorFactory) {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Bean
             @ConditionalOnMissingBean(FifoQueueListenerParser.class)
             public FifoQueueListenerParser fifoMessageListenerParser(final PlaceholderResolver placeholderResolver) {
-                return new FifoQueueListenerParser(placeholderResolver);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Bean
-            public MessageListenerContainerFactory fifoMessageListenerContainerFactory(
-                final ArgumentResolverService argumentResolverService,
-                final SqsAsyncClientProvider sqsAsyncClientProvider,
-                final QueueResolver queueResolver,
-                final FifoQueueListenerParser fifoQueueListenerParser,
-                final DecoratingMessageProcessorFactory decoratingMessageProcessorFactory
-            ) {
-                return new FifoAnnotationMessageListenerContainerFactory(
-                    argumentResolverService,
-                    sqsAsyncClientProvider,
-                    queueResolver,
-                    fifoQueueListenerParser,
-                    decoratingMessageProcessorFactory
-                );
+            public MessageListenerContainerFactory fifoMessageListenerContainerFactory(final ArgumentResolverService argumentResolverService, final SqsAsyncClientProvider sqsAsyncClientProvider, final QueueResolver queueResolver, final FifoQueueListenerParser fifoQueueListenerParser, final DecoratingMessageProcessorFactory decoratingMessageProcessorFactory) {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

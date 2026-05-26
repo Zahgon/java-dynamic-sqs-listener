@@ -15,19 +15,11 @@ public class Application {
     static final String QUEUE_NAME = "queue";
 
     public static void main(String[] args) {
-        SpringApplication.run(Application.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Bean
     public SqsAsyncClient sqsAsyncClient() {
-        return new ElasticMqSqsAsyncClient(
-            SqsQueuesConfig.QueueConfig
-                .builder()
-                .queueName(QUEUE_NAME)
-                .deadLetterQueueName("queue-dlq")
-                .maxReceiveCount(3)
-                .visibilityTimeout(5)
-                .build()
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

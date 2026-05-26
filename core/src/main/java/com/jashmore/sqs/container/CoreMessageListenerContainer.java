@@ -7,7 +7,6 @@ import static com.jashmore.sqs.util.properties.PropertyUtils.safelyGetPositiveOr
 import static com.jashmore.sqs.util.thread.ThreadUtils.multiNamedThreadFactory;
 import static com.jashmore.sqs.util.thread.ThreadUtils.singleNamedThreadFactory;
 import static java.util.concurrent.TimeUnit.SECONDS;
-
 import com.jashmore.documentation.annotations.GuardedBy;
 import com.jashmore.documentation.annotations.ThreadSafe;
 import com.jashmore.documentation.annotations.VisibleForTesting;
@@ -47,10 +46,15 @@ import software.amazon.awssdk.utils.StringUtils;
 public class CoreMessageListenerContainer implements MessageListenerContainer {
 
     private final String identifier;
+
     private final Supplier<MessageBroker> messageBrokerSupplier;
+
     private final Supplier<MessageRetriever> messageRetrieverSupplier;
+
     private final Supplier<MessageProcessor> messageProcessorSupplier;
+
     private final Supplier<MessageResolver> messageResolverSupplier;
+
     private final CoreMessageListenerContainerProperties properties;
 
     /**
@@ -65,33 +69,12 @@ public class CoreMessageListenerContainer implements MessageListenerContainer {
     @GuardedBy("this")
     private CompletableFuture<?> containerFuture;
 
-    public CoreMessageListenerContainer(
-        final String identifier,
-        final Supplier<MessageBroker> messageBrokerSupplier,
-        final Supplier<MessageRetriever> messageRetrieverSupplier,
-        final Supplier<MessageProcessor> messageProcessorSupplier,
-        final Supplier<MessageResolver> messageResolverSupplier
-    ) {
-        this(
-            identifier,
-            messageBrokerSupplier,
-            messageRetrieverSupplier,
-            messageProcessorSupplier,
-            messageResolverSupplier,
-            StaticCoreMessageListenerContainerProperties.builder().build()
-        );
+    public CoreMessageListenerContainer(final String identifier, final Supplier<MessageBroker> messageBrokerSupplier, final Supplier<MessageRetriever> messageRetrieverSupplier, final Supplier<MessageProcessor> messageProcessorSupplier, final Supplier<MessageResolver> messageResolverSupplier) {
+        this(identifier, messageBrokerSupplier, messageRetrieverSupplier, messageProcessorSupplier, messageResolverSupplier, StaticCoreMessageListenerContainerProperties.builder().build());
     }
 
-    public CoreMessageListenerContainer(
-        final String identifier,
-        final Supplier<MessageBroker> messageBrokerSupplier,
-        final Supplier<MessageRetriever> messageRetrieverSupplier,
-        final Supplier<MessageProcessor> messageProcessorSupplier,
-        final Supplier<MessageResolver> messageResolverSupplier,
-        final CoreMessageListenerContainerProperties properties
-    ) {
+    public CoreMessageListenerContainer(final String identifier, final Supplier<MessageBroker> messageBrokerSupplier, final Supplier<MessageRetriever> messageRetrieverSupplier, final Supplier<MessageProcessor> messageProcessorSupplier, final Supplier<MessageResolver> messageResolverSupplier, final CoreMessageListenerContainerProperties properties) {
         Preconditions.checkArgument(StringUtils.isNotBlank(identifier), "identifier should not be empty");
-
         this.identifier = identifier;
         this.messageBrokerSupplier = messageBrokerSupplier;
         this.messageRetrieverSupplier = messageRetrieverSupplier;
@@ -102,45 +85,22 @@ public class CoreMessageListenerContainer implements MessageListenerContainer {
 
     @Override
     public String getIdentifier() {
-        return identifier;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized CompletableFuture<?> start() {
-        if (executorService != null) {
-            log.info("Container '{}' has already been started. No action taken", identifier);
-        } else {
-            log.info("Container '{}' is being started", identifier);
-            executorService = Executors.newSingleThreadExecutor(singleNamedThreadFactory(identifier + "-message-container"));
-            containerFuture = CompletableFuture.runAsync(this::runContainer, executorService);
-        }
-        return containerFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void stop() {
-        stop(Duration.of(1, ChronoUnit.MINUTES));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void stop(final Duration duration) {
-        final long shutdownTimeLimitInSeconds = duration.get(ChronoUnit.SECONDS);
-        log.info("Container '{}' is being stopped and will wait {} seconds", identifier, shutdownTimeLimitInSeconds);
-        try {
-            if (executorService != null) {
-                executorService.shutdownNow();
-                final boolean isTerminated = executorService.awaitTermination(shutdownTimeLimitInSeconds, SECONDS);
-                if (!isTerminated) {
-                    log.error("Container '{}' did not shutdown in timeout", identifier);
-                }
-            }
-        } catch (final InterruptedException interruptedException) {
-            log.warn("Thread interrupted waiting for container to stop. All threads may not be successfully completed");
-            Thread.currentThread().interrupt();
-        } finally {
-            executorService = null;
-            containerFuture = null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -150,47 +110,7 @@ public class CoreMessageListenerContainer implements MessageListenerContainer {
      */
     @VisibleForTesting
     void runContainer() {
-        try {
-            final MessageRetriever messageRetriever = messageRetrieverSupplier.get();
-            final MessageResolver messageResolver = messageResolverSupplier.get();
-            final MessageBroker messageBroker = messageBrokerSupplier.get();
-            final MessageProcessor messageProcessor = messageProcessorSupplier.get();
-
-            final BlockingRunnable shutdownMessageResolver = startupMessageResolver(messageResolver);
-            final ExecutorService messageProcessingExecutorService = buildMessageProcessingExecutorService();
-
-            // As the AsyncMessageRetriever may have extra messages batched, they will be placed in here
-            final Queue<Message> extraMessages = new LinkedList<>();
-
-            final BlockingRunnable shutdownMessageRetriever = startupMessageRetriever(messageRetriever, extraMessages::addAll);
-            log.info("Container '{}' is beginning to process messages", identifier);
-            processMessagesFromRetriever(
-                messageBroker,
-                messageRetriever,
-                messageProcessor,
-                messageResolver,
-                messageProcessingExecutorService
-            );
-            log.info("Container '{}' is being shutdown", identifier);
-            log.debug("Container '{}' is shutting down MessageRetriever", identifier);
-            shutdownMessageRetriever.run();
-            log.debug("Container '{}' has stopped the MessageRetriever", identifier);
-            if (!extraMessages.isEmpty() && shouldProcessAnyExtraRetrievedMessagesOnShutdown()) {
-                log.info("Container '{}' is processing {} extra messages before shutdown", identifier, extraMessages.size());
-                processExtraMessages(messageBroker, messageProcessor, messageResolver, messageProcessingExecutorService, extraMessages);
-            }
-            log.debug("Container '{}' is shutting down MessageProcessor threads", identifier);
-            shutdownMessageProcessingThreads(messageProcessingExecutorService);
-            log.debug("Container '{}' has shutdown the MessageProcessor threads", identifier);
-            log.debug("Container '{}' is shutting down MessageResolver", identifier);
-            shutdownMessageResolver.run();
-            log.debug("Container '{}' has shutdown the MessageResolver", identifier);
-            log.info("Container '{}' has stopped", identifier);
-        } catch (final InterruptedException interruptedException) {
-            log.error("Container '{}' was interrupted during the shutdown process.", identifier);
-        } catch (RuntimeException runtimeException) {
-            log.error("Unexpected error trying to start/stop the container", runtimeException);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -208,21 +128,9 @@ public class CoreMessageListenerContainer implements MessageListenerContainer {
      * @param messageResolver                  the resolver that will resolve the message on successful processing
      * @param messageProcessingExecutorService the executor service that the message processing will run on
      */
-    private void processMessagesFromRetriever(
-        final MessageBroker messageBroker,
-        final MessageRetriever messageRetriever,
-        final MessageProcessor messageProcessor,
-        final MessageResolver messageResolver,
-        final ExecutorService messageProcessingExecutorService
-    ) throws InterruptedException {
+    private void processMessagesFromRetriever(final MessageBroker messageBroker, final MessageRetriever messageRetriever, final MessageProcessor messageProcessor, final MessageResolver messageResolver, final ExecutorService messageProcessingExecutorService) throws InterruptedException {
         try {
-            runBrokerUntilInterrupted(() ->
-                messageBroker.processMessages(
-                    messageProcessingExecutorService,
-                    messageRetriever::retrieveMessage,
-                    message -> messageProcessor.processMessage(message, () -> messageResolver.resolveMessage(message))
-                )
-            );
+            runBrokerUntilInterrupted(() -> messageBroker.processMessages(messageProcessingExecutorService, messageRetriever::retrieveMessage, message -> messageProcessor.processMessage(message, () -> messageResolver.resolveMessage(message))));
         } catch (final ExecutionException executionException) {
             log.error("Error processing messages", executionException.getCause());
         }
@@ -238,22 +146,9 @@ public class CoreMessageListenerContainer implements MessageListenerContainer {
      * @param messages                         the messages to be processed
      * @throws InterruptedException if the thread was interrupted during this process
      */
-    private void processExtraMessages(
-        final MessageBroker messageBroker,
-        final MessageProcessor messageProcessor,
-        final MessageResolver messageResolver,
-        final ExecutorService messageProcessingExecutorService,
-        final Queue<Message> messages
-    ) throws InterruptedException {
+    private void processExtraMessages(final MessageBroker messageBroker, final MessageProcessor messageProcessor, final MessageResolver messageResolver, final ExecutorService messageProcessingExecutorService, final Queue<Message> messages) throws InterruptedException {
         try {
-            runBrokerUntilInterrupted(() ->
-                messageBroker.processMessages(
-                    messageProcessingExecutorService,
-                    () -> !messages.isEmpty(),
-                    () -> CompletableFuture.completedFuture(messages.poll()),
-                    message -> messageProcessor.processMessage(message, () -> messageResolver.resolveMessage(message))
-                )
-            );
+            runBrokerUntilInterrupted(() -> messageBroker.processMessages(messageProcessingExecutorService, () -> !messages.isEmpty(), () -> CompletableFuture.completedFuture(messages.poll()), message -> messageProcessor.processMessage(message, () -> messageResolver.resolveMessage(message))));
         } catch (final ExecutionException executionException) {
             log.error("Exception thrown processing extra messages", executionException.getCause());
         }
@@ -268,22 +163,15 @@ public class CoreMessageListenerContainer implements MessageListenerContainer {
      * @throws ExecutionException   if there was an error running the runnable
      */
     private void runBrokerUntilInterrupted(final BlockingRunnable runnable) throws InterruptedException, ExecutionException {
-        final ExecutorService messageBrokerExecutorService = Executors.newSingleThreadExecutor(
-            singleNamedThreadFactory(identifier + "-message-broker")
-        );
+        final ExecutorService messageBrokerExecutorService = Executors.newSingleThreadExecutor(singleNamedThreadFactory(identifier + "-message-broker"));
         try {
-            CompletableFuture
-                .runAsync(
-                    () -> {
-                        try {
-                            runnable.run();
-                        } catch (final InterruptedException interruptedException) {
-                            Thread.currentThread().interrupt();
-                        }
-                    },
-                    messageBrokerExecutorService
-                )
-                .get();
+            CompletableFuture.runAsync(() -> {
+                try {
+                    runnable.run();
+                } catch (final InterruptedException interruptedException) {
+                    Thread.currentThread().interrupt();
+                }
+            }, messageBrokerExecutorService).get();
         } catch (final InterruptedException interruptedException) {
             // We are handling this explicitly
         } finally {
@@ -310,19 +198,10 @@ public class CoreMessageListenerContainer implements MessageListenerContainer {
             log.debug("Container '{}' is waiting for all message processing threads to finish", identifier);
             executorService.shutdown();
         }
-
-        final Duration shutdownTimeout = safelyGetPositiveOrZeroDuration(
-            "messageProcessingShutdownTimeout",
-            properties::getMessageProcessingShutdownTimeout,
-            DEFAULT_SHUTDOWN_TIME
-        );
+        final Duration shutdownTimeout = safelyGetPositiveOrZeroDuration("messageProcessingShutdownTimeout", properties::getMessageProcessingShutdownTimeout, DEFAULT_SHUTDOWN_TIME);
         final boolean messageProcessingTerminated = executorService.awaitTermination(shutdownTimeout.getSeconds(), SECONDS);
         if (!messageProcessingTerminated) {
-            log.error(
-                "Container '{}' did not shutdown MessageProcessor threads within {} seconds",
-                identifier,
-                shutdownTimeout.getSeconds()
-            );
+            log.error("Container '{}' did not shutdown MessageProcessor threads within {} seconds", identifier, shutdownTimeout.getSeconds());
         }
     }
 
@@ -334,12 +213,7 @@ public class CoreMessageListenerContainer implements MessageListenerContainer {
      */
     private void shutdownMessageBroker(final ExecutorService executorService) throws InterruptedException {
         executorService.shutdownNow();
-
-        final Duration shutdownTimeout = safelyGetPositiveOrZeroDuration(
-            "messageBrokerShutdownTimeout",
-            properties::getMessageBrokerShutdownTimeout,
-            DEFAULT_SHUTDOWN_TIME
-        );
+        final Duration shutdownTimeout = safelyGetPositiveOrZeroDuration("messageBrokerShutdownTimeout", properties::getMessageBrokerShutdownTimeout, DEFAULT_SHUTDOWN_TIME);
         final boolean terminationResult = executorService.awaitTermination(shutdownTimeout.getSeconds(), SECONDS);
         if (!terminationResult) {
             log.error("Container '{}' did not shutdown MessageBroker within {} seconds", getIdentifier(), shutdownTimeout.getSeconds());
@@ -357,29 +231,15 @@ public class CoreMessageListenerContainer implements MessageListenerContainer {
      * @param extraMessagesConsumer the callback for consuming leftover messages
      * @return the method for shutting down the retriever background thread
      */
-    private BlockingRunnable startupMessageRetriever(
-        final MessageRetriever messageRetriever,
-        final Consumer<List<Message>> extraMessagesConsumer
-    ) {
-        final ExecutorService executorService = Executors.newSingleThreadExecutor(
-            singleNamedThreadFactory(getIdentifier() + "-message-retriever")
-        );
+    private BlockingRunnable startupMessageRetriever(final MessageRetriever messageRetriever, final Consumer<List<Message>> extraMessagesConsumer) {
+        final ExecutorService executorService = Executors.newSingleThreadExecutor(singleNamedThreadFactory(getIdentifier() + "-message-retriever"));
         CompletableFuture.supplyAsync(messageRetriever::run, executorService).thenAccept(extraMessagesConsumer);
         return () -> {
             executorService.shutdownNow();
-
-            final Duration shutdownTimeout = safelyGetPositiveOrZeroDuration(
-                "messageRetrieverShutdownTimeout",
-                properties::getMessageRetrieverShutdownTimeout,
-                DEFAULT_SHUTDOWN_TIME
-            );
+            final Duration shutdownTimeout = safelyGetPositiveOrZeroDuration("messageRetrieverShutdownTimeout", properties::getMessageRetrieverShutdownTimeout, DEFAULT_SHUTDOWN_TIME);
             final boolean retrieverShutdown = executorService.awaitTermination(shutdownTimeout.getSeconds(), SECONDS);
             if (!retrieverShutdown) {
-                log.error(
-                    "Container '{}' did not shutdown MessageRetriever within {} seconds",
-                    getIdentifier(),
-                    shutdownTimeout.getSeconds()
-                );
+                log.error("Container '{}' did not shutdown MessageRetriever within {} seconds", getIdentifier(), shutdownTimeout.getSeconds());
             }
         };
     }
@@ -392,25 +252,14 @@ public class CoreMessageListenerContainer implements MessageListenerContainer {
      * @return the optional {@link ExecutorService} for this background thread if it was started
      */
     private BlockingRunnable startupMessageResolver(final MessageResolver messageResolver) {
-        final ExecutorService executorService = Executors.newSingleThreadExecutor(
-            singleNamedThreadFactory(getIdentifier() + "-message-resolver")
-        );
+        final ExecutorService executorService = Executors.newSingleThreadExecutor(singleNamedThreadFactory(getIdentifier() + "-message-resolver"));
         CompletableFuture.runAsync(messageResolver::run, executorService);
         return () -> {
             executorService.shutdownNow();
-
-            final Duration shutdownTimeout = safelyGetPositiveOrZeroDuration(
-                "messageResolverShutdownTimeout",
-                properties::getMessageResolverShutdownTimeout,
-                DEFAULT_SHUTDOWN_TIME
-            );
+            final Duration shutdownTimeout = safelyGetPositiveOrZeroDuration("messageResolverShutdownTimeout", properties::getMessageResolverShutdownTimeout, DEFAULT_SHUTDOWN_TIME);
             final boolean messageResolverShutdown = executorService.awaitTermination(shutdownTimeout.getSeconds(), SECONDS);
             if (!messageResolverShutdown) {
-                log.error(
-                    "Container '{}' did not shutdown MessageResolver within {} seconds",
-                    getIdentifier(),
-                    shutdownTimeout.getSeconds()
-                );
+                log.error("Container '{}' did not shutdown MessageResolver within {} seconds", getIdentifier(), shutdownTimeout.getSeconds());
             }
         };
     }
@@ -425,15 +274,11 @@ public class CoreMessageListenerContainer implements MessageListenerContainer {
     }
 
     private boolean shouldInterruptMessageProcessingThreadsOnShutdown() {
-        return Optional
-            .ofNullable(properties.shouldInterruptThreadsProcessingMessagesOnShutdown())
-            .orElse(DEFAULT_SHOULD_INTERRUPT_MESSAGE_PROCESSING_ON_SHUTDOWN);
+        return Optional.ofNullable(properties.shouldInterruptThreadsProcessingMessagesOnShutdown()).orElse(DEFAULT_SHOULD_INTERRUPT_MESSAGE_PROCESSING_ON_SHUTDOWN);
     }
 
     private boolean shouldProcessAnyExtraRetrievedMessagesOnShutdown() {
-        return Optional
-            .ofNullable(properties.shouldProcessAnyExtraRetrievedMessagesOnShutdown())
-            .orElse(DEFAULT_SHOULD_PROCESS_EXTRA_MESSAGES_ON_SHUTDOWN);
+        return Optional.ofNullable(properties.shouldProcessAnyExtraRetrievedMessagesOnShutdown()).orElse(DEFAULT_SHOULD_PROCESS_EXTRA_MESSAGES_ON_SHUTDOWN);
     }
 
     /**
@@ -441,6 +286,7 @@ public class CoreMessageListenerContainer implements MessageListenerContainer {
      */
     @FunctionalInterface
     private interface BlockingRunnable {
+
         /**
          * Run the method.
          *

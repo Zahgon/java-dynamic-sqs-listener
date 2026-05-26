@@ -1,7 +1,6 @@
 package com.jashmore.sqs.util.concurrent;
 
 import static java.util.stream.Collectors.toList;
-
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import lombok.experimental.UtilityClass;
@@ -17,9 +16,7 @@ public class CompletableFutureUtils {
      * @return a future that is completed exceptionally
      */
     public <T> CompletableFuture<T> completedExceptionally(final Throwable throwable) {
-        final CompletableFuture<T> future = new CompletableFuture<>();
-        future.completeExceptionally(throwable);
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -30,8 +27,6 @@ public class CompletableFutureUtils {
      * @return a future that will complete if all futures are completed successfully
      */
     public <T> CompletableFuture<List<T>> allOf(final List<CompletableFuture<T>> futures) {
-        return CompletableFuture
-            .allOf(futures.toArray(new CompletableFuture<?>[0]))
-            .thenApply(ignored -> futures.stream().map(CompletableFuture::join).collect(toList()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

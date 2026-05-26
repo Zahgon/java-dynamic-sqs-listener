@@ -34,171 +34,145 @@ public class BatchingMessageListenerContainer implements MessageListenerContaine
 
     private final MessageListenerContainer delegate;
 
-    public BatchingMessageListenerContainer(
-        final String identifier,
-        final QueueProperties queueProperties,
-        final SqsAsyncClient sqsAsyncClient,
-        final Supplier<MessageProcessor> messageProcessorSupplier,
-        final BatchingMessageListenerContainerProperties properties
-    ) {
-        this.delegate =
-            new CoreMessageListenerContainer(
-                identifier,
-                buildMessageBrokerSupplier(properties),
-                buildMessageRetrieverSupplier(queueProperties, sqsAsyncClient, properties),
-                messageProcessorSupplier,
-                buildMessageResolver(queueProperties, sqsAsyncClient, properties),
-                new CoreMessageListenerContainerProperties() {
-                    @Nullable
-                    @Override
-                    public Boolean shouldInterruptThreadsProcessingMessagesOnShutdown() {
-                        return properties.interruptThreadsProcessingMessagesOnShutdown();
-                    }
+    public BatchingMessageListenerContainer(final String identifier, final QueueProperties queueProperties, final SqsAsyncClient sqsAsyncClient, final Supplier<MessageProcessor> messageProcessorSupplier, final BatchingMessageListenerContainerProperties properties) {
+        this.delegate = new CoreMessageListenerContainer(identifier, buildMessageBrokerSupplier(properties), buildMessageRetrieverSupplier(queueProperties, sqsAsyncClient, properties), messageProcessorSupplier, buildMessageResolver(queueProperties, sqsAsyncClient, properties), new CoreMessageListenerContainerProperties() {
 
-                    @Nullable
-                    @Override
-                    public Boolean shouldProcessAnyExtraRetrievedMessagesOnShutdown() {
-                        return properties.processAnyExtraRetrievedMessagesOnShutdown();
-                    }
+            @Nullable
+            @Override
+            public Boolean shouldInterruptThreadsProcessingMessagesOnShutdown() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-                    @Nullable
-                    @PositiveOrZero
-                    @Override
-                    public Duration getMessageBrokerShutdownTimeout() {
-                        return null;
-                    }
+            @Nullable
+            @Override
+            public Boolean shouldProcessAnyExtraRetrievedMessagesOnShutdown() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-                    @Nullable
-                    @PositiveOrZero
-                    @Override
-                    public Duration getMessageRetrieverShutdownTimeout() {
-                        return null;
-                    }
+            @Nullable
+            @PositiveOrZero
+            @Override
+            public Duration getMessageBrokerShutdownTimeout() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-                    @Nullable
-                    @PositiveOrZero
-                    @Override
-                    public Duration getMessageProcessingShutdownTimeout() {
-                        return null;
-                    }
+            @Nullable
+            @PositiveOrZero
+            @Override
+            public Duration getMessageRetrieverShutdownTimeout() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-                    @Nullable
-                    @PositiveOrZero
-                    @Override
-                    public Duration getMessageResolverShutdownTimeout() {
-                        return null;
-                    }
-                }
-            );
+            @Nullable
+            @PositiveOrZero
+            @Override
+            public Duration getMessageProcessingShutdownTimeout() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @Nullable
+            @PositiveOrZero
+            @Override
+            public Duration getMessageResolverShutdownTimeout() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        });
     }
 
     @Override
     public String getIdentifier() {
-        return delegate.getIdentifier();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<?> start() {
-        return delegate.start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void stop() {
-        delegate.stop();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void stop(Duration duration) {
-        delegate.stop(duration);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Supplier<MessageBroker> buildMessageBrokerSupplier(final BatchingMessageListenerContainerProperties properties) {
-        return () ->
-            new ConcurrentMessageBroker(
-                new ConcurrentMessageBrokerProperties() {
-                    @Override
-                    public @PositiveOrZero int getConcurrencyLevel() {
-                        return properties.concurrencyLevel();
-                    }
+        return () -> new ConcurrentMessageBroker(new ConcurrentMessageBrokerProperties() {
 
-                    @Override
-                    public @Nullable @Positive Duration getConcurrencyPollingRate() {
-                        return properties.concurrencyPollingRate();
-                    }
+            @Override
+            @PositiveOrZero
+            public int getConcurrencyLevel() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-                    @Override
-                    public @Nullable @PositiveOrZero Duration getErrorBackoffTime() {
-                        return properties.errorBackoffTime();
-                    }
-                }
-            );
+            @Override
+            @Nullable
+            @Positive
+            public Duration getConcurrencyPollingRate() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @Override
+            @Nullable
+            @PositiveOrZero
+            public Duration getErrorBackoffTime() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        });
     }
 
-    private Supplier<MessageRetriever> buildMessageRetrieverSupplier(
-        final QueueProperties queueProperties,
-        final SqsAsyncClient sqsAsyncClient,
-        final BatchingMessageListenerContainerProperties properties
-    ) {
-        return () ->
-            new BatchingMessageRetriever(
-                queueProperties,
-                sqsAsyncClient,
-                new BatchingMessageRetrieverProperties() {
-                    @Positive
-                    @Max(AwsConstants.MAX_NUMBER_OF_MESSAGES_FROM_SQS)
-                    @Override
-                    public int getBatchSize() {
-                        return properties.batchSize();
-                    }
+    private Supplier<MessageRetriever> buildMessageRetrieverSupplier(final QueueProperties queueProperties, final SqsAsyncClient sqsAsyncClient, final BatchingMessageListenerContainerProperties properties) {
+        return () -> new BatchingMessageRetriever(queueProperties, sqsAsyncClient, new BatchingMessageRetrieverProperties() {
 
-                    @Nullable
-                    @Positive
-                    @Override
-                    public Duration getBatchingPeriod() {
-                        return properties.getBatchingPeriod();
-                    }
+            @Positive
+            @Max(AwsConstants.MAX_NUMBER_OF_MESSAGES_FROM_SQS)
+            @Override
+            public int getBatchSize() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-                    @Nullable
-                    @Positive
-                    @Override
-                    public Duration getMessageVisibilityTimeout() {
-                        return properties.messageVisibilityTimeout();
-                    }
+            @Nullable
+            @Positive
+            @Override
+            public Duration getBatchingPeriod() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-                    @Nullable
-                    @PositiveOrZero
-                    @Override
-                    public Duration getErrorBackoffTime() {
-                        return properties.errorBackoffTime();
-                    }
-                }
-            );
+            @Nullable
+            @Positive
+            @Override
+            public Duration getMessageVisibilityTimeout() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @Nullable
+            @PositiveOrZero
+            @Override
+            public Duration getErrorBackoffTime() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        });
     }
 
-    private Supplier<MessageResolver> buildMessageResolver(
-        final QueueProperties queueProperties,
-        final SqsAsyncClient sqsAsyncClient,
-        final BatchingMessageListenerContainerProperties properties
-    ) {
-        return () ->
-            new BatchingMessageResolver(
-                queueProperties,
-                sqsAsyncClient,
-                new BatchingMessageResolverProperties() {
-                    @Positive
-                    @Max(AwsConstants.MAX_NUMBER_OF_MESSAGES_IN_BATCH)
-                    @Override
-                    public int getBufferingSizeLimit() {
-                        return properties.batchSize();
-                    }
+    private Supplier<MessageResolver> buildMessageResolver(final QueueProperties queueProperties, final SqsAsyncClient sqsAsyncClient, final BatchingMessageListenerContainerProperties properties) {
+        return () -> new BatchingMessageResolver(queueProperties, sqsAsyncClient, new BatchingMessageResolverProperties() {
 
-                    @Nonnull
-                    @Positive
-                    @Override
-                    public Duration getBufferingTime() {
-                        return properties.getBatchingPeriod();
-                    }
-                }
-            );
+            @Positive
+            @Max(AwsConstants.MAX_NUMBER_OF_MESSAGES_IN_BATCH)
+            @Override
+            public int getBufferingSizeLimit() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @Nonnull
+            @Positive
+            @Override
+            public Duration getBufferingTime() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        });
     }
 }

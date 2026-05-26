@@ -11,7 +11,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class Application {
 
     public static void main(String[] args) {
-        SpringApplication.run(Application.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -21,6 +21,6 @@ public class Application {
      */
     @QueueListener("${sqs.queues.queueUrl}")
     public void messageListener(@Payload final String payload) {
-        log.info("Payload: {}", payload);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

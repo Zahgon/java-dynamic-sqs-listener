@@ -1,7 +1,6 @@
 package com.jashmore.sqs.resolver.batching;
 
 import static com.jashmore.sqs.aws.AwsConstants.MAX_NUMBER_OF_MESSAGES_IN_BATCH;
-
 import com.jashmore.documentation.annotations.ThreadSafe;
 import com.jashmore.sqs.QueueProperties;
 import com.jashmore.sqs.resolver.MessageResolver;
@@ -41,7 +40,9 @@ import software.amazon.awssdk.services.sqs.model.Message;
 public class BatchingMessageResolver implements MessageResolver {
 
     private final QueueProperties queueProperties;
+
     private final SqsAsyncClient sqsAsyncClient;
+
     private final BatchingMessageResolverProperties properties;
 
     private final BlockingQueue<MessageResolutionBean> messagesToBeResolved;
@@ -53,11 +54,7 @@ public class BatchingMessageResolver implements MessageResolver {
      * @param sqsAsyncClient  the client for connecting to the SQS queue
      */
     public BatchingMessageResolver(final QueueProperties queueProperties, final SqsAsyncClient sqsAsyncClient) {
-        this(
-            queueProperties,
-            sqsAsyncClient,
-            StaticBatchingMessageResolverProperties.builder().bufferingSizeLimit(1).bufferingTime(Duration.ofHours(1)).build()
-        );
+        this(queueProperties, sqsAsyncClient, StaticBatchingMessageResolverProperties.builder().bufferingSizeLimit(1).bufferingTime(Duration.ofHours(1)).build());
     }
 
     /**
@@ -67,63 +64,21 @@ public class BatchingMessageResolver implements MessageResolver {
      * @param sqsAsyncClient  the client for connecting to the SQS queue
      * @param properties      configuration properties for this resolver
      */
-    public BatchingMessageResolver(
-        final QueueProperties queueProperties,
-        final SqsAsyncClient sqsAsyncClient,
-        final BatchingMessageResolverProperties properties
-    ) {
+    public BatchingMessageResolver(final QueueProperties queueProperties, final SqsAsyncClient sqsAsyncClient, final BatchingMessageResolverProperties properties) {
         this.queueProperties = queueProperties;
         this.sqsAsyncClient = sqsAsyncClient;
         this.properties = properties;
-
         this.messagesToBeResolved = new LinkedBlockingQueue<>();
     }
 
     @Override
     public CompletableFuture<?> resolveMessage(final Message message) {
-        final CompletableFuture<Object> completableFuture = new CompletableFuture<>();
-        messagesToBeResolved.add(new MessageResolutionBean(message, completableFuture));
-        return completableFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void run() {
-        log.info("Started MessageResolver background thread");
-        boolean continueProcessing = true;
-        final ExecutorService executorService = buildExecutorServiceForSendingBatchDeletion();
-        // all of the batches currently being sent so that they can be waited on during shutdown
-        final List<CompletableFuture<?>> batchesBeingPublished = new ArrayList<>();
-        while (!Thread.currentThread().isInterrupted() && continueProcessing) {
-            final List<MessageResolutionBean> batchOfMessagesToResolve = new LinkedList<>();
-            try {
-                final int batchSize = getBatchSize();
-                final Duration bufferingTime = properties.getBufferingTime();
-                log.trace("Waiting {}ms for {} messages to be submitted for deletion", bufferingTime.toMillis(), batchSize);
-                QueueUtils.drain(messagesToBeResolved, batchOfMessagesToResolve, batchSize, bufferingTime);
-            } catch (final InterruptedException interruptedException) {
-                log.info("Shutting down MessageResolver");
-                // Do nothing, we still want to send the current batch of messages
-                continueProcessing = false;
-            }
-
-            if (!batchOfMessagesToResolve.isEmpty()) {
-                log.debug("Sending batch deletion for {} messages", batchOfMessagesToResolve.size());
-                final CompletableFuture<?> completableFuture = submitMessageDeletionBatch(batchOfMessagesToResolve, executorService);
-                batchesBeingPublished.add(completableFuture);
-                completableFuture.whenComplete((response, throwable) -> batchesBeingPublished.remove(completableFuture));
-            }
-        }
-        try {
-            log.debug("Waiting for {} batches to complete", batchesBeingPublished.size());
-            CompletableFuture.allOf(batchesBeingPublished.toArray(new CompletableFuture<?>[0])).get();
-            executorService.shutdownNow();
-            log.info("MessageResolver has been successfully stopped");
-        } catch (final InterruptedException interruptedException) {
-            log.warn("Thread interrupted while waiting for message batches to be completed");
-            Thread.currentThread().interrupt();
-        } catch (final ExecutionException executionException) {
-            log.error("Error waiting for all message batches to be published", executionException.getCause());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -161,75 +116,29 @@ public class BatchingMessageResolver implements MessageResolver {
      *
      * @param batchOfMessagesToResolve the messages to resolve
      */
-    private CompletableFuture<?> submitMessageDeletionBatch(
-        final List<MessageResolutionBean> batchOfMessagesToResolve,
-        final ExecutorService executorService
-    ) {
-        final Map<String, CompletableFuture<Object>> messageCompletableFutures = batchOfMessagesToResolve
-            .stream()
-            .map(bean -> new AbstractMap.SimpleImmutableEntry<>(bean.getMessage().messageId(), bean.getCompletableFuture()))
-            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-
-        return CompletableFuture
-            .supplyAsync(() -> buildBatchDeleteMessageRequest(batchOfMessagesToResolve))
-            .thenComposeAsync(sqsAsyncClient::deleteMessageBatch, executorService)
-            .whenComplete((response, exception) -> {
-                if (exception != null) {
-                    log.error("Error deleting messages", exception);
-
-                    messageCompletableFutures.values().forEach(completableFuture -> completableFuture.completeExceptionally(exception));
-                    return;
-                }
-
-                log.debug("{} messages successfully deleted, {} failed", response.successful().size(), response.failed().size());
-
-                response
-                    .successful()
-                    .stream()
-                    .map(entry -> messageCompletableFutures.remove(entry.id()))
-                    .forEach(completableFuture -> completableFuture.complete("completed"));
-
-                response
-                    .failed()
-                    .forEach(entry -> {
-                        final CompletableFuture<?> completableFuture = messageCompletableFutures.remove(entry.id());
-                        completableFuture.completeExceptionally(new RuntimeException(entry.message()));
-                    });
-
-                if (!messageCompletableFutures.isEmpty()) {
-                    log.error(
-                        "{} messages were not handled in the deletion. This could be a bug in the AWS SDK",
-                        messageCompletableFutures.size()
-                    );
-                    messageCompletableFutures
-                        .values()
-                        .forEach(completableFuture ->
-                            completableFuture.completeExceptionally(
-                                new RuntimeException("Message not handled by batch delete. This should not happen")
-                            )
-                        );
-                }
+    private CompletableFuture<?> submitMessageDeletionBatch(final List<MessageResolutionBean> batchOfMessagesToResolve, final ExecutorService executorService) {
+        final Map<String, CompletableFuture<Object>> messageCompletableFutures = batchOfMessagesToResolve.stream().map(bean -> new AbstractMap.SimpleImmutableEntry<>(bean.getMessage().messageId(), bean.getCompletableFuture())).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        return CompletableFuture.supplyAsync(() -> buildBatchDeleteMessageRequest(batchOfMessagesToResolve)).thenComposeAsync(sqsAsyncClient::deleteMessageBatch, executorService).whenComplete((response, exception) -> {
+            if (exception != null) {
+                log.error("Error deleting messages", exception);
+                messageCompletableFutures.values().forEach(completableFuture -> completableFuture.completeExceptionally(exception));
+                return;
+            }
+            log.debug("{} messages successfully deleted, {} failed", response.successful().size(), response.failed().size());
+            response.successful().stream().map(entry -> messageCompletableFutures.remove(entry.id())).forEach(completableFuture -> completableFuture.complete("completed"));
+            response.failed().forEach(entry -> {
+                final CompletableFuture<?> completableFuture = messageCompletableFutures.remove(entry.id());
+                completableFuture.completeExceptionally(new RuntimeException(entry.message()));
             });
+            if (!messageCompletableFutures.isEmpty()) {
+                log.error("{} messages were not handled in the deletion. This could be a bug in the AWS SDK", messageCompletableFutures.size());
+                messageCompletableFutures.values().forEach(completableFuture -> completableFuture.completeExceptionally(new RuntimeException("Message not handled by batch delete. This should not happen")));
+            }
+        });
     }
 
     private DeleteMessageBatchRequest buildBatchDeleteMessageRequest(final List<MessageResolutionBean> batchOfMessagesToResolve) {
-        return DeleteMessageBatchRequest
-            .builder()
-            .queueUrl(queueProperties.getQueueUrl())
-            .entries(
-                batchOfMessagesToResolve
-                    .stream()
-                    .map(MessageResolutionBean::getMessage)
-                    .map(messageToDelete ->
-                        DeleteMessageBatchRequestEntry
-                            .builder()
-                            .id(messageToDelete.messageId())
-                            .receiptHandle(messageToDelete.receiptHandle())
-                            .build()
-                    )
-                    .collect(Collectors.toSet())
-            )
-            .build();
+        return DeleteMessageBatchRequest.builder().queueUrl(queueProperties.getQueueUrl()).entries(batchOfMessagesToResolve.stream().map(MessageResolutionBean::getMessage).map(messageToDelete -> DeleteMessageBatchRequestEntry.builder().id(messageToDelete.messageId()).receiptHandle(messageToDelete.receiptHandle()).build()).collect(Collectors.toSet())).build();
     }
 
     /**
@@ -243,6 +152,7 @@ public class BatchingMessageResolver implements MessageResolver {
          * The message to be resolved.
          */
         Message message;
+
         /**
          * The future that should be resolved when the message is successfully or unsuccessfully deleted.
          */

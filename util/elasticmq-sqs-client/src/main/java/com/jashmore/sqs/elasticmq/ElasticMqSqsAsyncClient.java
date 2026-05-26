@@ -21,6 +21,7 @@ public class ElasticMqSqsAsyncClient implements LocalSqsAsyncClient {
     private final LocalSqsAsyncClient delegate;
 
     private final SQSRestServer sqsRestServer;
+
     private final String serverUrl;
 
     public ElasticMqSqsAsyncClient() {
@@ -40,20 +41,18 @@ public class ElasticMqSqsAsyncClient implements LocalSqsAsyncClient {
     }
 
     public ElasticMqSqsAsyncClient(final SqsQueuesConfig.QueueConfig queueConfiguration) {
-        this(Collections.singletonList(queueConfiguration), builder -> {});
+        this(Collections.singletonList(queueConfiguration), builder -> {
+        });
     }
 
     public ElasticMqSqsAsyncClient(final List<SqsQueuesConfig.QueueConfig> queuesConfiguration) {
-        this(queuesConfiguration, builder -> {});
+        this(queuesConfiguration, builder -> {
+        });
     }
 
-    public ElasticMqSqsAsyncClient(
-        final List<SqsQueuesConfig.QueueConfig> queueConfigs,
-        final Consumer<SqsAsyncClientBuilder> clientBuilderConsumer
-    ) {
+    public ElasticMqSqsAsyncClient(final List<SqsQueuesConfig.QueueConfig> queueConfigs, final Consumer<SqsAsyncClientBuilder> clientBuilderConsumer) {
         log.info("Starting local SQS Server");
         sqsRestServer = SQSRestServerBuilder.withInterface("localhost").withDynamicPort().start();
-
         final Http.ServerBinding serverBinding = sqsRestServer.waitUntilStarted();
         serverUrl = "http://localhost:" + serverBinding.localAddress().getPort();
         final SqsQueuesConfig queuesConfig = SqsQueuesConfig.builder().sqsServerUrl(serverUrl).queues(queueConfigs).build();
@@ -62,17 +61,15 @@ public class ElasticMqSqsAsyncClient implements LocalSqsAsyncClient {
 
     @Override
     public String serviceName() {
-        // Lombok is being a bit weird and I need to manually define it here
-        return delegate.serviceName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getServerUrl() {
-        return serverUrl;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        sqsRestServer.stopAndWait();
-        delegate.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

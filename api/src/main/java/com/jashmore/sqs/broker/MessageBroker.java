@@ -28,10 +28,10 @@ import software.amazon.awssdk.services.sqs.model.Message;
  *
  * <p>The broker does not have a requirement for being thread safe as it is not intended for multiple threads to call into the
  * {@link #processMessages(ExecutorService, Supplier, Function)} methods however having it thread safe is recommended.
- *
  */
 @NotThreadSafe
 public interface MessageBroker {
+
     /**
      * Requests for messages and consume these when they are eventually obtained by the provided message {@link Consumer}.
      *
@@ -48,12 +48,7 @@ public interface MessageBroker {
      * @param messageProcessor                 the function that will process these messages when it is obtained
      * @throws InterruptedException when the container has requested the processing of messages to stop
      */
-    void processMessages(
-        ExecutorService messageProcessingExecutorService,
-        BooleanSupplier keepProcessingMessages,
-        Supplier<CompletableFuture<Message>> messageSupplier,
-        Function<Message, CompletableFuture<?>> messageProcessor
-    ) throws InterruptedException;
+    void processMessages(ExecutorService messageProcessingExecutorService, BooleanSupplier keepProcessingMessages, Supplier<CompletableFuture<Message>> messageSupplier, Function<Message, CompletableFuture<?>> messageProcessor) throws InterruptedException;
 
     /**
      * Requests for messages and consume these when they are eventually obtained by the provided message {@link Consumer}.
@@ -69,11 +64,7 @@ public interface MessageBroker {
      * @param messageProcessor                 the function that will process these messages when it is obtained
      * @throws InterruptedException when the container has requested the processing of messages to stop
      */
-    default void processMessages(
-        ExecutorService messageProcessingExecutorService,
-        Supplier<CompletableFuture<Message>> messageSupplier,
-        Function<Message, CompletableFuture<?>> messageProcessor
-    ) throws InterruptedException {
-        processMessages(messageProcessingExecutorService, () -> true, messageSupplier, messageProcessor);
+    default void processMessages(ExecutorService messageProcessingExecutorService, Supplier<CompletableFuture<Message>> messageSupplier, Function<Message, CompletableFuture<?>> messageProcessor) throws InterruptedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

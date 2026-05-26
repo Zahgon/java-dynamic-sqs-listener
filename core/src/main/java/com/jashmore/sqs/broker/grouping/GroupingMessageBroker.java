@@ -54,7 +54,9 @@ import software.amazon.awssdk.services.sqs.model.MessageSystemAttributeName;
 public class GroupingMessageBroker implements MessageBroker {
 
     private final GroupingMessageBrokerProperties properties;
+
     private final ConcurrentMessageBroker concurrentMessageBroker;
+
     private final ReentrantLock reentrantLock = new ReentrantLock();
 
     /**
@@ -87,75 +89,45 @@ public class GroupingMessageBroker implements MessageBroker {
 
     public GroupingMessageBroker(final GroupingMessageBrokerProperties properties) {
         this.properties = properties;
-        this.concurrentMessageBroker =
-            new ConcurrentMessageBroker(
-                new ConcurrentMessageBrokerProperties() {
-                    @Override
-                    public @PositiveOrZero int getConcurrencyLevel() {
-                        return properties.getConcurrencyLevel();
-                    }
+        this.concurrentMessageBroker = new ConcurrentMessageBroker(new ConcurrentMessageBrokerProperties() {
 
-                    @Override
-                    public @Nullable @Positive Duration getConcurrencyPollingRate() {
-                        return properties.getConcurrencyPollingRate();
-                    }
+            @Override
+            @PositiveOrZero
+            public int getConcurrencyLevel() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-                    @Override
-                    public @Nullable @PositiveOrZero Duration getErrorBackoffTime() {
-                        return properties.getErrorBackoffTime();
-                    }
-                }
-            );
+            @Override
+            @Nullable
+            @Positive
+            public Duration getConcurrencyPollingRate() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @Override
+            @Nullable
+            @PositiveOrZero
+            public Duration getErrorBackoffTime() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        });
     }
 
     @Override
-    public void processMessages(
-        final ExecutorService messageProcessingExecutorService,
-        final BooleanSupplier keepProcessingMessages,
-        final Supplier<CompletableFuture<Message>> messageSupplier,
-        final Function<Message, CompletableFuture<?>> messageProcessor
-    ) throws InterruptedException {
-        log.debug("Beginning processing of messages");
-        normalProcessingOfMessage(messageProcessingExecutorService, keepProcessingMessages, messageSupplier, messageProcessor);
-        cancelAllRequestsForMessages();
-        log.debug("Ending processing of messages");
-
-        if (properties.processCachedMessagesOnShutdown()) {
-            log.debug("Beginning processing of internally cached messages");
-            processInternallyCachedMessages(messageProcessingExecutorService, messageSupplier, messageProcessor);
-            log.debug("Ending processing of internally cached messages");
-        }
+    public void processMessages(final ExecutorService messageProcessingExecutorService, final BooleanSupplier keepProcessingMessages, final Supplier<CompletableFuture<Message>> messageSupplier, final Function<Message, CompletableFuture<?>> messageProcessor) throws InterruptedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void normalProcessingOfMessage(
-        final ExecutorService messageProcessingExecutorService,
-        final BooleanSupplier keepProcessingMessages,
-        final Supplier<CompletableFuture<Message>> messageSupplier,
-        final Function<Message, CompletableFuture<?>> messageProcessor
-    ) {
+    private void normalProcessingOfMessage(final ExecutorService messageProcessingExecutorService, final BooleanSupplier keepProcessingMessages, final Supplier<CompletableFuture<Message>> messageSupplier, final Function<Message, CompletableFuture<?>> messageProcessor) {
         try {
-            concurrentMessageBroker.processMessages(
-                messageProcessingExecutorService,
-                keepProcessingMessages,
-                wrapMessageSupplier(messageSupplier, true),
-                wrapMessageProcessor(messageProcessor)
-            );
+            concurrentMessageBroker.processMessages(messageProcessingExecutorService, keepProcessingMessages, wrapMessageSupplier(messageSupplier, true), wrapMessageProcessor(messageProcessor));
         } catch (InterruptedException interruptedException) {
             // do nothing
         }
     }
 
-    private void processInternallyCachedMessages(
-        final ExecutorService messageProcessingExecutorService,
-        final Supplier<CompletableFuture<Message>> messageSupplier,
-        final Function<Message, CompletableFuture<?>> messageProcessor
-    ) throws InterruptedException {
-        concurrentMessageBroker.processMessages(
-            messageProcessingExecutorService,
-            () -> !internalMessageCache.isEmpty(),
-            wrapMessageSupplier(messageSupplier, false),
-            wrapMessageProcessor(messageProcessor)
-        );
+    private void processInternallyCachedMessages(final ExecutorService messageProcessingExecutorService, final Supplier<CompletableFuture<Message>> messageSupplier, final Function<Message, CompletableFuture<?>> messageProcessor) throws InterruptedException {
+        concurrentMessageBroker.processMessages(messageProcessingExecutorService, () -> !internalMessageCache.isEmpty(), wrapMessageSupplier(messageSupplier, false), wrapMessageProcessor(messageProcessor));
     }
 
     private void cancelAllRequestsForMessages() {
@@ -178,32 +150,29 @@ public class GroupingMessageBroker implements MessageBroker {
     private Function<Message, CompletableFuture<?>> wrapMessageProcessor(final Function<Message, CompletableFuture<?>> messageProcessor) {
         return message -> {
             final String messageGroupKey = properties.messageGroupingFunction().apply(message);
-            return messageProcessor
-                .apply(message)
-                .handle((ignored, throwable) -> {
-                    reentrantLock.lock();
-                    try {
-                        if (throwable != null) {
-                            final Throwable actualThrowable;
-                            if (throwable instanceof CompletionException) {
-                                actualThrowable = throwable.getCause();
-                            } else {
-                                actualThrowable = throwable;
-                            }
-                            log.error("Error processing message", actualThrowable);
-                            if (properties.purgeExtraMessagesInGroupOnError()) {
-                                failingMessages.put(messageGroupKey, System.currentTimeMillis());
-                                internalMessageCache.remove(messageGroupKey);
-                            }
+            return messageProcessor.apply(message).handle((ignored, throwable) -> {
+                reentrantLock.lock();
+                try {
+                    if (throwable != null) {
+                        final Throwable actualThrowable;
+                        if (throwable instanceof CompletionException) {
+                            actualThrowable = throwable.getCause();
+                        } else {
+                            actualThrowable = throwable;
                         }
-                        messageGroupsCurrentlyProcessing.remove(properties.messageGroupingFunction().apply(message));
-
-                        tryProcessAnotherMessage();
-                    } finally {
-                        reentrantLock.unlock();
+                        log.error("Error processing message", actualThrowable);
+                        if (properties.purgeExtraMessagesInGroupOnError()) {
+                            failingMessages.put(messageGroupKey, System.currentTimeMillis());
+                            internalMessageCache.remove(messageGroupKey);
+                        }
                     }
-                    return null;
-                });
+                    messageGroupsCurrentlyProcessing.remove(properties.messageGroupingFunction().apply(message));
+                    tryProcessAnotherMessage();
+                } finally {
+                    reentrantLock.unlock();
+                }
+                return null;
+            });
         };
     }
 
@@ -214,10 +183,7 @@ public class GroupingMessageBroker implements MessageBroker {
      * @param withMessageRetrieval whether requesting a message should actually call out to the delegate for the message
      * @return the wrapped message supplier
      */
-    private Supplier<CompletableFuture<Message>> wrapMessageSupplier(
-        final Supplier<CompletableFuture<Message>> messageSupplier,
-        final boolean withMessageRetrieval
-    ) {
+    private Supplier<CompletableFuture<Message>> wrapMessageSupplier(final Supplier<CompletableFuture<Message>> messageSupplier, final boolean withMessageRetrieval) {
         return () -> {
             reentrantLock.lock();
             try {
@@ -230,15 +196,11 @@ public class GroupingMessageBroker implements MessageBroker {
                         return CompletableFuture.completedFuture(message);
                     }
                 }
-
                 final CompletableFuture<Message> messageRequest = new CompletableFuture<>();
-
                 delegateBrokerRequestsForMessages.addLast(messageRequest);
-
                 if (withMessageRetrieval) {
                     performMessageRetrieval(messageSupplier);
                 }
-
                 return messageRequest;
             } finally {
                 reentrantLock.unlock();
@@ -257,26 +219,18 @@ public class GroupingMessageBroker implements MessageBroker {
             if (internalMessageCache.size() + actualMessageRequests.size() < getMaximumNumberOfCachedMessageGroups()) {
                 final CompletableFuture<Message> messageRetrievalFuture = messageSupplier.get();
                 actualMessageRequests.add(messageRetrievalFuture);
-
                 messageRetrievalFuture.thenAccept(message -> {
                     final String messageGroupKey = properties.messageGroupingFunction().apply(message);
                     reentrantLock.lock();
                     try {
-                        final boolean messageWithSameGroupFailedInShortPeriod = failingMessages
-                            .entrySet()
-                            .stream()
-                            .filter(entry -> System.currentTimeMillis() - entry.getValue() < Duration.ofSeconds(1).toMillis())
-                            .anyMatch(entry -> entry.getKey().equals(messageGroupKey));
-
+                        final boolean messageWithSameGroupFailedInShortPeriod = failingMessages.entrySet().stream().filter(entry -> System.currentTimeMillis() - entry.getValue() < Duration.ofSeconds(1).toMillis()).anyMatch(entry -> entry.getKey().equals(messageGroupKey));
                         actualMessageRequests.remove(messageRetrievalFuture);
                         if (!messageWithSameGroupFailedInShortPeriod) {
                             failingMessages.remove(messageGroupKey);
                             internalMessageCache.putIfAbsent(messageGroupKey, new LinkedList<>());
                             internalMessageCache.get(messageGroupKey).add(message);
                         }
-
                         tryProcessAnotherMessage();
-
                         performMessageRetrieval(messageSupplier);
                     } finally {
                         reentrantLock.unlock();
@@ -294,25 +248,17 @@ public class GroupingMessageBroker implements MessageBroker {
      * @return the optional message to process
      */
     private Optional<Message> getInternalCachedMessageAvailableForProcessing() {
-        final Optional<Map.Entry<String, Queue<Message>>> optionalMessageGroupValue = internalMessageCache
-            .entrySet()
-            .stream()
-            .filter(entry -> !messageGroupsCurrentlyProcessing.contains(entry.getKey()))
-            .findFirst();
-
+        final Optional<Map.Entry<String, Queue<Message>>> optionalMessageGroupValue = internalMessageCache.entrySet().stream().filter(entry -> !messageGroupsCurrentlyProcessing.contains(entry.getKey())).findFirst();
         if (!optionalMessageGroupValue.isPresent()) {
             return Optional.empty();
         }
-
         final Map.Entry<String, Queue<Message>> optionalMessageGroup = optionalMessageGroupValue.get();
-
         final String messageGroupKey = optionalMessageGroup.getKey();
         final Queue<Message> messageQueueCache = optionalMessageGroup.getValue();
         final Message message = messageQueueCache.remove();
         if (messageQueueCache.isEmpty()) {
             internalMessageCache.remove(messageGroupKey);
         }
-
         return Optional.of(message);
     }
 
@@ -325,25 +271,19 @@ public class GroupingMessageBroker implements MessageBroker {
             if (delegateBrokerRequestsForMessages.isEmpty()) {
                 return;
             }
-
-            getInternalCachedMessageAvailableForProcessing()
-                .ifPresent(messageToProcess -> {
-                    final String messageToProcessGroupKey = properties.messageGroupingFunction().apply(messageToProcess);
-                    log.trace("Processing message for group: {}", messageToProcessGroupKey);
-                    messageGroupsCurrentlyProcessing.add(messageToProcessGroupKey);
-                    final CompletableFuture<Message> future = delegateBrokerRequestsForMessages.removeFirst();
-                    future.complete(messageToProcess);
-                });
+            getInternalCachedMessageAvailableForProcessing().ifPresent(messageToProcess -> {
+                final String messageToProcessGroupKey = properties.messageGroupingFunction().apply(messageToProcess);
+                log.trace("Processing message for group: {}", messageToProcessGroupKey);
+                messageGroupsCurrentlyProcessing.add(messageToProcessGroupKey);
+                final CompletableFuture<Message> future = delegateBrokerRequestsForMessages.removeFirst();
+                future.complete(messageToProcess);
+            });
         } finally {
             reentrantLock.unlock();
         }
     }
 
     private int getMaximumNumberOfCachedMessageGroups() {
-        return PropertyUtils.safelyGetPositiveIntegerValue(
-            "maximumNumberOfCachedMessageGroups",
-            properties::getMaximumNumberOfCachedMessageGroups,
-            1
-        );
+        return PropertyUtils.safelyGetPositiveIntegerValue("maximumNumberOfCachedMessageGroups", properties::getMaximumNumberOfCachedMessageGroups, 1);
     }
 }

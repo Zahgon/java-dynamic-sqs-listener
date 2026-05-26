@@ -4,7 +4,6 @@ import static com.jashmore.sqs.broker.concurrent.ConcurrentMessageBrokerConstant
 import static com.jashmore.sqs.broker.concurrent.ConcurrentMessageBrokerConstants.DEFAULT_CONCURRENCY_POLLING;
 import static com.jashmore.sqs.util.properties.PropertyUtils.safelyGetPositiveOrZeroDuration;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
-
 import com.jashmore.sqs.broker.MessageBroker;
 import com.jashmore.sqs.util.ResizableSemaphore;
 import com.jashmore.sqs.util.properties.PropertyUtils;
@@ -39,6 +38,7 @@ import software.amazon.awssdk.services.sqs.model.Message;
 public class ConcurrentMessageBroker implements MessageBroker {
 
     private final ConcurrentMessageBrokerProperties properties;
+
     private final ResizableSemaphore concurrentMessagesBeingProcessedSemaphore;
 
     public ConcurrentMessageBroker(final ConcurrentMessageBrokerProperties properties) {
@@ -47,57 +47,8 @@ public class ConcurrentMessageBroker implements MessageBroker {
     }
 
     @Override
-    public void processMessages(
-        final ExecutorService messageProcessingExecutorService,
-        final BooleanSupplier keepProcessingMessages,
-        final Supplier<CompletableFuture<Message>> messageSupplier,
-        final Function<Message, CompletableFuture<?>> messageProcessor
-    ) throws InterruptedException {
-        log.debug("Beginning processing of messages");
-        while (!Thread.currentThread().isInterrupted() && keepProcessingMessages.getAsBoolean()) {
-            try {
-                updateConcurrencyLevelIfChanged(concurrentMessagesBeingProcessedSemaphore);
-
-                final Duration permitWaitTime = getPermitWaitTime();
-                final boolean obtainedPermit = concurrentMessagesBeingProcessedSemaphore.tryAcquire(
-                    permitWaitTime.toMillis(),
-                    MILLISECONDS
-                );
-                if (!obtainedPermit) {
-                    continue;
-                }
-
-                try {
-                    messageSupplier
-                        .get()
-                        .thenComposeAsync(messageProcessor::apply, messageProcessingExecutorService)
-                        .whenComplete((ignoredResult, throwable) -> {
-                            if (throwable != null && !(throwable.getCause() instanceof CancellationException)) {
-                                log.error("Error processing message", throwable.getCause());
-                            }
-                            concurrentMessagesBeingProcessedSemaphore.release();
-                        });
-                } catch (final RuntimeException runtimeException) {
-                    concurrentMessagesBeingProcessedSemaphore.release();
-                    // bubble the exception to deal with backing off, as we don't want to duplicate that code
-                    throw runtimeException;
-                }
-            } catch (final RuntimeException runtimeException) {
-                final Duration errorBackoffTime = safelyGetPositiveOrZeroDuration(
-                    "errorBackoffTime",
-                    properties::getErrorBackoffTime,
-                    DEFAULT_BACKOFF_TIME
-                );
-                final long errorBackoffTimeInMs = errorBackoffTime.toMillis();
-                log.error(
-                    "Error thrown while organising threads to process messages. Backing off for {}ms",
-                    errorBackoffTimeInMs,
-                    runtimeException
-                );
-                Thread.sleep(errorBackoffTimeInMs);
-            }
-        }
-        log.debug("Ending processing of messages");
+    public void processMessages(final ExecutorService messageProcessingExecutorService, final BooleanSupplier keepProcessingMessages, final Supplier<CompletableFuture<Message>> messageSupplier, final Function<Message, CompletableFuture<?>> messageProcessor) throws InterruptedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -111,7 +62,6 @@ public class ConcurrentMessageBroker implements MessageBroker {
         if (pollingRate != null && !pollingRate.isNegative()) {
             return pollingRate;
         }
-
         return DEFAULT_CONCURRENCY_POLLING;
     }
 
@@ -122,7 +72,6 @@ public class ConcurrentMessageBroker implements MessageBroker {
      */
     private void updateConcurrencyLevelIfChanged(final ResizableSemaphore resizableSemaphore) {
         final int newConcurrencyLevel = getConcurrencyLevel();
-
         if (resizableSemaphore.getMaximumPermits() != newConcurrencyLevel) {
             log.info("Changing concurrency from {} to {}", resizableSemaphore.getMaximumPermits(), newConcurrencyLevel);
             resizableSemaphore.changePermitSize(newConcurrencyLevel);

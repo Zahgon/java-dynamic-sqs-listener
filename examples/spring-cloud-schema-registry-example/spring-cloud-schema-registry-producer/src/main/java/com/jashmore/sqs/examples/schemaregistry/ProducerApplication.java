@@ -27,44 +27,17 @@ import software.amazon.awssdk.services.sqs.SqsAsyncClient;
 public class ProducerApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(ProducerApplication.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Bean
     public SqsAsyncClient sqsAsyncClient() {
-        return SqsAsyncClient
-            .builder()
-            .endpointOverride(URI.create("http://localhost:9324"))
-            .region(Region.AP_NORTHEAST_2)
-            .credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create("X", "X")))
-            .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Bean
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public AvroSchemaRegistrySqsAsyncClient avroSchemaRegistrySqsAsyncClient(
-        final SqsAsyncClient delegate,
-        final SchemaRegistryClient schemaRegistryClient,
-        final AvroSchemaServiceManager avroSchemaServiceManager,
-        final AvroMessageConverterProperties avroMessageConverterProperties
-    ) {
-        final List<Resource> schemaImports = Optional
-            .ofNullable(avroMessageConverterProperties.getSchemaImports())
-            .map(Arrays::asList)
-            .map(Collections::unmodifiableList)
-            .orElse(Collections.emptyList());
-        final List<Resource> schemaLocations = Optional
-            .ofNullable(avroMessageConverterProperties.getSchemaLocations())
-            .map(Arrays::asList)
-            .map(Collections::unmodifiableList)
-            .orElse(Collections.emptyList());
-
-        return new AvroSchemaRegistrySqsAsyncClient(
-            delegate,
-            schemaRegistryClient,
-            avroSchemaServiceManager,
-            schemaImports,
-            schemaLocations
-        );
+    public AvroSchemaRegistrySqsAsyncClient avroSchemaRegistrySqsAsyncClient(final SqsAsyncClient delegate, final SchemaRegistryClient schemaRegistryClient, final AvroSchemaServiceManager avroSchemaServiceManager, final AvroMessageConverterProperties avroMessageConverterProperties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

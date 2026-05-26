@@ -11,6 +11,6 @@ public class UnsampledClientSegmentMutator implements ClientSegmentMutator {
 
     @Override
     public void mutateSegment(final Segment segment) {
-        segment.setSampled(false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

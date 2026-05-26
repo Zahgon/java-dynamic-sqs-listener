@@ -21,6 +21,6 @@ public class StaticDecoratorSegmentNamingStrategy implements DecoratorSegmentNam
 
     @Override
     public String getSegmentName(final MessageProcessingContext context, final Message message) {
-        return segmentName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -49,68 +49,35 @@ public class AutoVisibilityExtenderMessageProcessingDecorator implements Message
     private static final Logger log = LoggerFactory.getLogger(AutoVisibilityExtenderMessageProcessingDecorator.class);
 
     private final SqsAsyncClient sqsAsyncClient;
+
     private final QueueProperties queueProperties;
+
     private final AutoVisibilityExtenderMessageProcessingDecoratorProperties decoratorProperties;
+
     private final Map<Message, MessageProcessingState> currentMessagesProcessing;
+
     private final Object waitingLock = new Object();
 
-    public AutoVisibilityExtenderMessageProcessingDecorator(
-        final SqsAsyncClient sqsAsyncClient,
-        final QueueProperties queueProperties,
-        final AutoVisibilityExtenderMessageProcessingDecoratorProperties decoratorProperties
-    ) {
+    public AutoVisibilityExtenderMessageProcessingDecorator(final SqsAsyncClient sqsAsyncClient, final QueueProperties queueProperties, final AutoVisibilityExtenderMessageProcessingDecoratorProperties decoratorProperties) {
         this.sqsAsyncClient = sqsAsyncClient;
         this.queueProperties = queueProperties;
         this.decoratorProperties = decoratorProperties;
-
         this.currentMessagesProcessing = new HashMap<>();
     }
 
     @Override
     public void onPreMessageProcessing(final MessageProcessingContext context, final Message message) {
-        synchronized (waitingLock) {
-            final Instant timeNow = Instant.now();
-            log.debug("Registering message {} with visibility auto extender", message.messageId());
-            currentMessagesProcessing.put(
-                message,
-                ImmutableMessageProcessingState
-                    .builder()
-                    .thread(Thread.currentThread())
-                    .startTime(timeNow)
-                    .nextVisibilityExtensionTime(nextExtensionTime(timeNow, message, decoratorProperties.bufferDuration()))
-                    .build()
-            );
-
-            if (currentMessagesProcessing.size() == 1) {
-                CompletableFuture
-                    .runAsync(
-                        this::performBackgroundThread,
-                        Executors.newSingleThreadExecutor(
-                            ThreadUtils.singleNamedThreadFactory(context.getListenerIdentifier() + "-auto-visibility-extender")
-                        )
-                    )
-                    .whenComplete((ignored, throwable) -> {
-                        if (throwable != null) {
-                            log.error("Unexpected error with visibility timeout extender", throwable);
-                        }
-                    });
-            }
-
-            // We need to notify the background thread to recalculate the updated time in case it has configured this message to have a smaller visibility
-            // timeout then the current wait time
-            waitingLock.notify();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onMessageProcessingThreadComplete(final MessageProcessingContext context, final Message message) {
-        removeMessageFromAutoVisibilityExtender(message);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onMessageResolve(MessageProcessingContext context, Message message) {
-        // Needed in case the message listener is manually acknowledging the message
-        removeMessageFromAutoVisibilityExtender(message);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void removeMessageFromAutoVisibilityExtender(final Message message) {
@@ -131,11 +98,8 @@ public class AutoVisibilityExtenderMessageProcessingDecorator implements Message
                 final Instant timeNow = Instant.now();
                 final Duration maxDuration = decoratorProperties.maxDuration();
                 final Duration bufferDuration = decoratorProperties.bufferDuration();
-
                 interruptLongRunningThreads(timeNow, maxDuration);
-
                 extendThreadsWithMoreTime(timeNow, bufferDuration);
-
                 try {
                     waitUntilNextIteration(maxDuration);
                 } catch (final InterruptedException interruptedException) {
@@ -147,12 +111,7 @@ public class AutoVisibilityExtenderMessageProcessingDecorator implements Message
     }
 
     private void interruptLongRunningThreads(final Instant timeNow, final Duration maxDuration) {
-        final Map<Message, MessageProcessingState> messagesToInterrupt = currentMessagesProcessing
-            .entrySet()
-            .stream()
-            .filter(messageStateEntry -> timeNow.compareTo(messageStateEntry.getValue().startTime().plus(maxDuration)) >= 0)
-            .collect(CollectionUtils.pairsToMap());
-
+        final Map<Message, MessageProcessingState> messagesToInterrupt = currentMessagesProcessing.entrySet().stream().filter(messageStateEntry -> timeNow.compareTo(messageStateEntry.getValue().startTime().plus(maxDuration)) >= 0).collect(CollectionUtils.pairsToMap());
         messagesToInterrupt.forEach((message, state) -> {
             log.info("Interrupting message processing thread due to exceeded time for message {}", message.messageId());
             state.thread().interrupt();
@@ -169,12 +128,7 @@ public class AutoVisibilityExtenderMessageProcessingDecorator implements Message
      * @param bufferDuration the amount of buffer time for the next visibility timeout extension
      */
     private void extendThreadsWithMoreTime(final Instant timeNow, final Duration bufferDuration) {
-        final Map<Message, MessageProcessingState> messagesToExtend = currentMessagesProcessing
-            .entrySet()
-            .stream()
-            .filter(messageStateEntry -> timeNow.compareTo(messageStateEntry.getValue().nextVisibilityExtensionTime()) >= 0)
-            .collect(CollectionUtils.pairsToMap());
-
+        final Map<Message, MessageProcessingState> messagesToExtend = currentMessagesProcessing.entrySet().stream().filter(messageStateEntry -> timeNow.compareTo(messageStateEntry.getValue().nextVisibilityExtensionTime()) >= 0).collect(CollectionUtils.pairsToMap());
         List<Message> messageBatch = new ArrayList<>(AwsConstants.MAX_NUMBER_OF_MESSAGES_IN_BATCH);
         for (final Map.Entry<Message, MessageProcessingState> stateEntry : messagesToExtend.entrySet()) {
             final Message message = stateEntry.getKey();
@@ -185,56 +139,22 @@ public class AutoVisibilityExtenderMessageProcessingDecorator implements Message
                 extendMessageBatch(messageBatch);
                 messageBatch.clear();
             }
-            currentMessagesProcessing.put(
-                message,
-                ImmutableMessageProcessingState
-                    .builder()
-                    .from(state)
-                    .nextVisibilityExtensionTime(timeNow.plus(decoratorProperties.visibilityTimeout(message).minus(bufferDuration)))
-                    .build()
-            );
+            currentMessagesProcessing.put(message, ImmutableMessageProcessingState.builder().from(state).nextVisibilityExtensionTime(timeNow.plus(decoratorProperties.visibilityTimeout(message).minus(bufferDuration))).build());
         }
-
         if (!messageBatch.isEmpty()) {
             extendMessageBatch(messageBatch);
         }
     }
 
     private void extendMessageBatch(final List<Message> messageBatch) {
-        sqsAsyncClient
-            .changeMessageVisibilityBatch(builder ->
-                builder
-                    .queueUrl(queueProperties.getQueueUrl())
-                    .entries(
-                        messageBatch
-                            .stream()
-                            .map(message ->
-                                ChangeMessageVisibilityBatchRequestEntry
-                                    .builder()
-                                    .id(message.messageId())
-                                    .receiptHandle(message.receiptHandle())
-                                    .visibilityTimeout((int) decoratorProperties.visibilityTimeout(message).getSeconds())
-                                    .build()
-                            )
-                            .collect(Collectors.toList())
-                    )
-            )
-            .whenComplete((ignoredResponse, throwable) -> {
-                if (throwable != null) {
-                    log.error(
-                        "Error changing visibility timeout for message. The following messages were not extended: " +
-                        messageBatch.stream().map(Message::messageId).collect(Collectors.toList()),
-                        throwable
-                    );
-                }
-
-                if (ignoredResponse.hasFailed()) {
-                    log.error(
-                        "Some messages failed to be have their visibility timeout changed: {}",
-                        ignoredResponse.failed().stream().map(BatchResultErrorEntry::id).collect(Collectors.toList())
-                    );
-                }
-            });
+        sqsAsyncClient.changeMessageVisibilityBatch(builder -> builder.queueUrl(queueProperties.getQueueUrl()).entries(messageBatch.stream().map(message -> ChangeMessageVisibilityBatchRequestEntry.builder().id(message.messageId()).receiptHandle(message.receiptHandle()).visibilityTimeout((int) decoratorProperties.visibilityTimeout(message).getSeconds()).build()).collect(Collectors.toList()))).whenComplete((ignoredResponse, throwable) -> {
+            if (throwable != null) {
+                log.error("Error changing visibility timeout for message. The following messages were not extended: " + messageBatch.stream().map(Message::messageId).collect(Collectors.toList()), throwable);
+            }
+            if (ignoredResponse.hasFailed()) {
+                log.error("Some messages failed to be have their visibility timeout changed: {}", ignoredResponse.failed().stream().map(BatchResultErrorEntry::id).collect(Collectors.toList()));
+            }
+        });
     }
 
     /**
@@ -245,21 +165,14 @@ public class AutoVisibilityExtenderMessageProcessingDecorator implements Message
      * @throws InterruptedException if the thread was interrupted while waiting
      */
     private void waitUntilNextIteration(final Duration maxDuration) throws InterruptedException {
-        final Optional<Instant> optionalEarliestNextUpdateTime = currentMessagesProcessing
-            .values()
-            .stream()
-            .map(state -> determineEarliestTrigger(state, maxDuration))
-            .min(Instant::compareTo);
-
+        final Optional<Instant> optionalEarliestNextUpdateTime = currentMessagesProcessing.values().stream().map(state -> determineEarliestTrigger(state, maxDuration)).min(Instant::compareTo);
         if (!optionalEarliestNextUpdateTime.isPresent()) {
             return;
         }
-
         final long nextTime = Instant.now().until(optionalEarliestNextUpdateTime.get(), ChronoUnit.MILLIS);
         if (nextTime <= 0) {
             return;
         }
-
         log.debug("Waiting {}ms to change visibility timeout", nextTime);
         waitingLock.wait(nextTime);
     }
@@ -295,6 +208,7 @@ public class AutoVisibilityExtenderMessageProcessingDecorator implements Message
 
     @Value.Immutable
     interface MessageProcessingState {
+
         /**
          * The thread that is processing this message.
          *

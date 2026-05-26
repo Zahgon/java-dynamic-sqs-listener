@@ -14,6 +14,7 @@ import org.immutables.value.Value;
  */
 @Value.Immutable
 public interface PrefetchingMessageListenerContainerProperties {
+
     /**
      * The number of threads that will be processing messages.
      *
@@ -85,7 +86,7 @@ public interface PrefetchingMessageListenerContainerProperties {
      * @see CoreMessageListenerContainerProperties#shouldProcessAnyExtraRetrievedMessagesOnShutdown() for more details
      */
     default boolean processAnyExtraRetrievedMessagesOnShutdown() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -95,6 +96,6 @@ public interface PrefetchingMessageListenerContainerProperties {
      * @see CoreMessageListenerContainerProperties#shouldInterruptThreadsProcessingMessagesOnShutdown() for more details
      */
     default boolean interruptThreadsProcessingMessagesOnShutdown() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

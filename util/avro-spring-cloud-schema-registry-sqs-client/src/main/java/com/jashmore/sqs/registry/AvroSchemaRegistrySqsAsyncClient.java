@@ -3,7 +3,6 @@ package com.jashmore.sqs.registry;
 import static java.util.Collections.singletonMap;
 import static java.util.stream.Collectors.toMap;
 import static org.springframework.cloud.schema.registry.avro.AvroSchemaRegistryClientMessageConverter.AVRO_FORMAT;
-
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.AbstractMap;
@@ -48,16 +47,12 @@ public class AvroSchemaRegistrySqsAsyncClient implements SqsAsyncClient {
     private final SqsAsyncClient delegate;
 
     private final SchemaRegistryClient schemaRegistryClient;
+
     private final AvroSchemaServiceManager avroSchemaServiceManager;
+
     private final Map<Class<?>, RegisteredSchema> schemaCache;
 
-    public AvroSchemaRegistrySqsAsyncClient(
-        final SqsAsyncClient delegate,
-        final SchemaRegistryClient schemaRegistryClient,
-        final AvroSchemaServiceManager avroSchemaServiceManager,
-        final List<Resource> schemaImports,
-        final List<Resource> schemaLocations
-    ) {
+    public AvroSchemaRegistrySqsAsyncClient(final SqsAsyncClient delegate, final SchemaRegistryClient schemaRegistryClient, final AvroSchemaServiceManager avroSchemaServiceManager, final List<Resource> schemaImports, final List<Resource> schemaLocations) {
         this.delegate = delegate;
         this.schemaRegistryClient = schemaRegistryClient;
         this.avroSchemaServiceManager = avroSchemaServiceManager;
@@ -76,62 +71,29 @@ public class AvroSchemaRegistrySqsAsyncClient implements SqsAsyncClient {
      * @param <T>                  the type of the payload
      * @return the future containing the response for sending the message
      */
-    public <T> CompletableFuture<SendMessageResponse> sendAvroMessage(
-        final String contentTypePrefix,
-        final String messageAttributeName,
-        final T payload,
-        final Consumer<SendMessageRequest.Builder> requestBuilder
-    ) {
-        final RegisteredSchema registeredSchema = schemaCache.get(payload.getClass());
-        final SchemaReference reference = registeredSchema.reference;
-
-        return delegate.sendMessage(builder ->
-            builder
-                .applyMutation(requestBuilder)
-                .messageAttributes(
-                    singletonMap(
-                        messageAttributeName,
-                        MessageAttributeValue
-                            .builder()
-                            .dataType("String")
-                            .stringValue(generateContentType(contentTypePrefix, reference))
-                            .build()
-                    )
-                )
-                .messageBody(serializeObject(payload, registeredSchema.schema))
-        );
+    public <T> CompletableFuture<SendMessageResponse> sendAvroMessage(final String contentTypePrefix, final String messageAttributeName, final T payload, final Consumer<SendMessageRequest.Builder> requestBuilder) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private Map<Class<?>, RegisteredSchema> parseAvailableSchemas(
-        final List<Resource> schemaImports,
-        final List<Resource> schemaLocations
-    ) {
+    private Map<Class<?>, RegisteredSchema> parseAvailableSchemas(final List<Resource> schemaImports, final List<Resource> schemaLocations) {
         final Schema.Parser schemaParser = new Schema.Parser();
-        return Stream
-            .of(schemaImports, schemaLocations)
-            .filter(arr -> !ObjectUtils.isEmpty(arr))
-            .distinct()
-            .flatMap(List::stream)
-            .flatMap(resource -> {
-                final Schema schema;
-                try {
-                    schema = schemaParser.parse(resource.getInputStream());
-                } catch (IOException ioException) {
-                    throw new RuntimeException("Error parsing schema: " + resource.getFilename(), ioException);
-                }
-                if (schema.getType().equals(Schema.Type.UNION)) {
-                    return schema.getTypes().stream();
-                } else {
-                    return Stream.of(schema);
-                }
-            })
-            .map(this::createObjectMapping)
-            .collect(toMap(Map.Entry::getKey, Map.Entry::getValue));
+        return Stream.of(schemaImports, schemaLocations).filter(arr -> !ObjectUtils.isEmpty(arr)).distinct().flatMap(List::stream).flatMap(resource -> {
+            final Schema schema;
+            try {
+                schema = schemaParser.parse(resource.getInputStream());
+            } catch (IOException ioException) {
+                throw new RuntimeException("Error parsing schema: " + resource.getFilename(), ioException);
+            }
+            if (schema.getType().equals(Schema.Type.UNION)) {
+                return schema.getTypes().stream();
+            } else {
+                return Stream.of(schema);
+            }
+        }).map(this::createObjectMapping).collect(toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     private Map.Entry<Class<?>, RegisteredSchema> createObjectMapping(final Schema schema) {
-        final SchemaRegistrationResponse response =
-            this.schemaRegistryClient.register(schema.getName().toLowerCase(Locale.ENGLISH), AVRO_FORMAT, schema.toString());
+        final SchemaRegistrationResponse response = this.schemaRegistryClient.register(schema.getName().toLowerCase(Locale.ENGLISH), AVRO_FORMAT, schema.toString());
         log.info("Schema {} registered with id {}", schema.getName(), response.getId());
         final Class<?> clazz;
         try {
@@ -139,11 +101,7 @@ public class AvroSchemaRegistrySqsAsyncClient implements SqsAsyncClient {
         } catch (ClassNotFoundException classNotFoundException) {
             throw new RuntimeException(classNotFoundException);
         }
-
-        return new AbstractMap.SimpleImmutableEntry<>(
-            clazz,
-            RegisteredSchema.builder().schema(schema).reference(response.getSchemaReference()).build()
-        );
+        return new AbstractMap.SimpleImmutableEntry<>(clazz, RegisteredSchema.builder().schema(schema).reference(response.getSchemaReference()).build());
     }
 
     private <T> String serializeObject(final T payload, final Schema schema) {
@@ -165,12 +123,13 @@ public class AvroSchemaRegistrySqsAsyncClient implements SqsAsyncClient {
     private static class RegisteredSchema {
 
         SchemaReference reference;
+
         Schema schema;
     }
 
     @Override
     public void close() {
-        // Just needed cause lombok is odd for this class...
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String generateContentType(final String prefix, final SchemaReference reference) {

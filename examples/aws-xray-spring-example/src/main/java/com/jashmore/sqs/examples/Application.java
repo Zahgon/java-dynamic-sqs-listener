@@ -12,16 +12,16 @@ import software.amazon.awssdk.services.sqs.SqsAsyncClient;
 public class Application {
 
     public static void main(String[] args) {
-        SpringApplication.run(Application.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Bean
     public SqsAsyncClient sqsAsyncClient() {
-        return SqsAsyncClient.create();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Bean
     public SnsAsyncClient snsAsyncClient() {
-        return SnsAsyncClient.create();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

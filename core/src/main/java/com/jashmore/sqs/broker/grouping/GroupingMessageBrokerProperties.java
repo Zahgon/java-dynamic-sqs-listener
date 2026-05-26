@@ -28,6 +28,7 @@ import software.amazon.awssdk.services.sqs.model.MessageSystemAttributeName;
 @NotThreadSafe
 @Value.Immutable
 public interface GroupingMessageBrokerProperties {
+
     /**
      * The level of concurrency for processing messages, e.g. the number of threads that can process messages at the same time. This value can change
      * dynamically throughout the usage of this broker which can be useful if you want to provide the rate of concurrency behind a feature flag or
@@ -129,7 +130,7 @@ public interface GroupingMessageBrokerProperties {
      */
     @Value.Default
     default boolean purgeExtraMessagesInGroupOnError() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -148,6 +149,6 @@ public interface GroupingMessageBrokerProperties {
      */
     @Value.Default
     default boolean processCachedMessagesOnShutdown() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

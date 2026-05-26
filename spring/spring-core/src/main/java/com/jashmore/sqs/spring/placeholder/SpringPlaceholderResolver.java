@@ -16,6 +16,6 @@ public class SpringPlaceholderResolver implements PlaceholderResolver {
 
     @Override
     public String resolvePlaceholders(final String text) {
-        return environment.resolveRequiredPlaceholders(text);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

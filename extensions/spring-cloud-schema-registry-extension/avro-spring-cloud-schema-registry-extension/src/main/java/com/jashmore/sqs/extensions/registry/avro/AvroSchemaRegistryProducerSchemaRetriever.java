@@ -20,11 +20,6 @@ public class AvroSchemaRegistryProducerSchemaRetriever implements ProducerSchema
 
     @Override
     public Schema getSchema(final SchemaReference schemaReference) {
-        try {
-            final String schemaContent = schemaRegistryClient.fetch(schemaReference);
-            return new Schema.Parser().parse(schemaContent);
-        } catch (RuntimeException runtimeException) {
-            throw new ProducerSchemaRetrieverException(runtimeException);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

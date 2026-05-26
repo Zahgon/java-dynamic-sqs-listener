@@ -20,9 +20,13 @@ import software.amazon.awssdk.services.sqs.model.Message;
 public class SpringCloudSchemaArgumentResolver<T> implements ArgumentResolver<Object> {
 
     private final SchemaReferenceExtractor schemaReferenceExtractor;
+
     private final ConsumerSchemaRetriever<T> consumerSchemaRetriever;
+
     private final ProducerSchemaRetriever<T> producerSchemaRetriever;
+
     private final MessagePayloadDeserializer<T> messagePayloadDeserializer;
+
     private final Class<? extends Annotation> annotationClass;
 
     /**
@@ -34,13 +38,7 @@ public class SpringCloudSchemaArgumentResolver<T> implements ArgumentResolver<Ob
      * @param messagePayloadDeserializer used to deserialize the message payload using the schemas for the message
      * @param annotationClass            the annotation that should be used to trigger this argument resolver
      */
-    public SpringCloudSchemaArgumentResolver(
-        final SchemaReferenceExtractor schemaReferenceExtractor,
-        final ConsumerSchemaRetriever<T> consumerSchemaRetriever,
-        final ProducerSchemaRetriever<T> producerSchemaRetriever,
-        final MessagePayloadDeserializer<T> messagePayloadDeserializer,
-        final Class<? extends Annotation> annotationClass
-    ) {
+    public SpringCloudSchemaArgumentResolver(final SchemaReferenceExtractor schemaReferenceExtractor, final ConsumerSchemaRetriever<T> consumerSchemaRetriever, final ProducerSchemaRetriever<T> producerSchemaRetriever, final MessagePayloadDeserializer<T> messagePayloadDeserializer, final Class<? extends Annotation> annotationClass) {
         this.schemaReferenceExtractor = schemaReferenceExtractor;
         this.consumerSchemaRetriever = consumerSchemaRetriever;
         this.producerSchemaRetriever = producerSchemaRetriever;
@@ -50,23 +48,11 @@ public class SpringCloudSchemaArgumentResolver<T> implements ArgumentResolver<Ob
 
     @Override
     public boolean canResolveParameter(final MethodParameter methodParameter) {
-        return AnnotationUtils.findParameterAnnotation(methodParameter, annotationClass).isPresent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Object resolveArgumentForParameter(
-        final QueueProperties queueProperties,
-        final MethodParameter methodParameter,
-        final Message message
-    ) throws ArgumentResolutionException {
-        try {
-            final Class<?> clazz = methodParameter.getParameter().getType();
-            final SchemaReference schemaReference = schemaReferenceExtractor.extract(message);
-            final T producerSchema = producerSchemaRetriever.getSchema(schemaReference);
-            final T consumerSchema = consumerSchemaRetriever.getSchema(clazz);
-            return messagePayloadDeserializer.deserialize(message, producerSchema, consumerSchema, clazz);
-        } catch (RuntimeException runtimeException) {
-            throw new ArgumentResolutionException(runtimeException);
-        }
+    public Object resolveArgumentForParameter(final QueueProperties queueProperties, final MethodParameter methodParameter, final Message message) throws ArgumentResolutionException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

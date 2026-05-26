@@ -13,6 +13,7 @@ import org.springframework.cloud.schema.registry.SchemaReference;
 public class InMemoryCachingProducerSchemaRetriever<T> implements ProducerSchemaRetriever<T> {
 
     private final Map<SchemaReference, T> cache = new ConcurrentHashMap<>();
+
     private final ProducerSchemaRetriever<T> delegate;
 
     public InMemoryCachingProducerSchemaRetriever(final ProducerSchemaRetriever<T> delegate) {
@@ -21,6 +22,6 @@ public class InMemoryCachingProducerSchemaRetriever<T> implements ProducerSchema
 
     @Override
     public T getSchema(final SchemaReference reference) {
-        return cache.computeIfAbsent(reference, delegate::getSchema);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

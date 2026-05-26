@@ -18,6 +18,6 @@ public class StaticClientSegmentNamingStrategy implements ClientSegmentNamingStr
 
     @Override
     public String getSegmentName() {
-        return segmentName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

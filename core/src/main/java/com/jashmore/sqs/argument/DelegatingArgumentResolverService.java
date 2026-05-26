@@ -17,10 +17,6 @@ public class DelegatingArgumentResolverService implements ArgumentResolverServic
 
     @Override
     public ArgumentResolver<?> getArgumentResolver(final MethodParameter methodParameter) throws UnsupportedArgumentResolutionException {
-        return argumentResolvers
-            .stream()
-            .filter(resolver -> resolver.canResolveParameter(methodParameter))
-            .findFirst()
-            .orElseThrow(() -> new UnsupportedArgumentResolutionException(methodParameter));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

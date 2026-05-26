@@ -13,6 +13,6 @@ public class SpringCloudSchemaSqsConfiguration {
     @Bean
     @ConditionalOnMissingBean(SchemaReferenceExtractor.class)
     public SchemaReferenceExtractor schemaReferenceExtractor() {
-        return new MessageAttributeSchemaReferenceExtractor();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

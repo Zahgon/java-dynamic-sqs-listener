@@ -15,6 +15,7 @@ import software.amazon.awssdk.services.sqs.model.ReceiveMessageRequest;
  */
 @Value.Immutable
 public interface FifoMessageListenerContainerProperties {
+
     /**
      * The number of threads that will be processing messages.
      *
@@ -93,7 +94,7 @@ public interface FifoMessageListenerContainerProperties {
      */
     @Value.Default
     default boolean tryAndProcessAnyExtraRetrievedMessagesOnShutdown() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -103,6 +104,6 @@ public interface FifoMessageListenerContainerProperties {
      */
     @Value.Default
     default boolean interruptThreadsProcessingMessagesOnShutdown() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

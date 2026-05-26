@@ -12,7 +12,9 @@ import lombok.Builder;
 public class DefaultMethodParameter implements MethodParameter {
 
     private final Method method;
+
     private final Parameter parameter;
+
     private final int parameterIndex;
 
     public DefaultMethodParameter(final Method method, final Parameter parameter, @PositiveOrZero final int parameterIndex) {
@@ -23,17 +25,17 @@ public class DefaultMethodParameter implements MethodParameter {
 
     @Override
     public Method getMethod() {
-        return method;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Parameter getParameter() {
-        return parameter;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @PositiveOrZero
     public int getParameterIndex() {
-        return parameterIndex;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

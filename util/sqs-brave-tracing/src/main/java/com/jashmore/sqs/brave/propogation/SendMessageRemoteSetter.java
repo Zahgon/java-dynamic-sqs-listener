@@ -1,7 +1,6 @@
 package com.jashmore.sqs.brave.propogation;
 
 import static brave.Span.Kind.PRODUCER;
-
 import brave.Span;
 import brave.Tracing;
 import brave.propagation.Propagation;
@@ -18,12 +17,12 @@ public class SendMessageRemoteSetter implements Propagation.RemoteSetter<Map<Str
 
     @Override
     public Span.Kind spanKind() {
-        return PRODUCER;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void put(final Map<String, MessageAttributeValue> carrier, final String fieldName, final String value) {
-        carrier.put(fieldName, MessageAttributeValue.builder().dataType("String").stringValue(value).build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -33,6 +32,6 @@ public class SendMessageRemoteSetter implements Propagation.RemoteSetter<Map<Str
      * @return the injector
      */
     public static TraceContext.Injector<Map<String, MessageAttributeValue>> create(final Tracing tracing) {
-        return tracing.propagation().injector(new SendMessageRemoteSetter());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

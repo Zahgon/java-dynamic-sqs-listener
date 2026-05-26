@@ -23,15 +23,10 @@ public class ResizableSemaphore extends Semaphore {
      * @param permits new max size for permits
      */
     public void changePermitSize(final int permits) {
-        if (permits > this.maximumPermits) {
-            this.release(permits - this.maximumPermits);
-        } else if (permits < this.maximumPermits) {
-            this.reducePermits(this.maximumPermits - permits);
-        }
-        this.maximumPermits = permits;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getMaximumPermits() {
-        return maximumPermits;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

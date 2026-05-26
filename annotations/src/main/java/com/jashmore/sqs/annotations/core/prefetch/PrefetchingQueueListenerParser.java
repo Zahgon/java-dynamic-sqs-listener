@@ -21,66 +21,7 @@ public class PrefetchingQueueListenerParser {
     }
 
     public PrefetchingMessageListenerContainerProperties parse(final PrefetchingQueueListener annotation) {
-        final Supplier<Integer> concurrencySupplier = concurrencySupplier(annotation);
-        final Supplier<Duration> concurrencyPollingRateSupplier = concurrencyPollingRateSupplier(annotation);
-        final Supplier<Integer> desiredPrefetchedMessagesSupplier = desiredMinPrefetchedMessagesSupplier(annotation);
-        final Supplier<Integer> maxPrefetchedMessagesSupplier = maxPrefetchedMessagesSupplier(annotation);
-        final Supplier<Duration> errorBackoffTimeSupplier = errorBackoffTimeSupplier(annotation);
-        final Supplier<Duration> messageVisibilityTimeoutSupplier = messageVisibilityTimeoutSupplier(annotation);
-        final Supplier<Boolean> tryAndProcessAnyExtraRetrievedMessagesOnShutdownSupplier =
-            tryAndProcessAnyExtraRetrievedMessagesOnShutdownSupplier(annotation);
-        final Supplier<Boolean> interruptThreadsProcessingMessagesOnShutdownSupplier = interruptThreadsProcessingMessagesOnShutdownSupplier(
-            annotation
-        );
-
-        return new PrefetchingMessageListenerContainerProperties() {
-            @PositiveOrZero
-            @Override
-            public int concurrencyLevel() {
-                return concurrencySupplier.get();
-            }
-
-            @Nullable
-            @Override
-            public Duration concurrencyPollingRate() {
-                return concurrencyPollingRateSupplier.get();
-            }
-
-            @Nullable
-            @Override
-            public Duration errorBackoffTime() {
-                return errorBackoffTimeSupplier.get();
-            }
-
-            @Positive
-            @Override
-            public int desiredMinPrefetchedMessages() {
-                return desiredPrefetchedMessagesSupplier.get();
-            }
-
-            @Positive
-            @Override
-            public int maxPrefetchedMessages() {
-                return maxPrefetchedMessagesSupplier.get();
-            }
-
-            @Nullable
-            @Positive
-            @Override
-            public Duration messageVisibilityTimeout() {
-                return messageVisibilityTimeoutSupplier.get();
-            }
-
-            @Override
-            public boolean processAnyExtraRetrievedMessagesOnShutdown() {
-                return tryAndProcessAnyExtraRetrievedMessagesOnShutdownSupplier.get();
-            }
-
-            @Override
-            public boolean interruptThreadsProcessingMessagesOnShutdown() {
-                return interruptThreadsProcessingMessagesOnShutdownSupplier.get();
-            }
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -93,13 +34,7 @@ public class PrefetchingQueueListenerParser {
      * @see PrefetchingMessageListenerContainerProperties#concurrencyLevel() for more details
      */
     protected Supplier<Integer> concurrencySupplier(final PrefetchingQueueListener annotation) {
-        final int concurrencyLevel;
-        if (!StringUtils.hasText(annotation.concurrencyLevelString())) {
-            concurrencyLevel = annotation.concurrencyLevel();
-        } else {
-            concurrencyLevel = Integer.parseInt(placeholderResolver.resolvePlaceholders(annotation.concurrencyLevelString()));
-        }
-        return () -> concurrencyLevel;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -112,7 +47,7 @@ public class PrefetchingQueueListenerParser {
      * @see PrefetchingMessageListenerContainerProperties#concurrencyPollingRate() for more details
      */
     protected Supplier<Duration> concurrencyPollingRateSupplier(final PrefetchingQueueListener annotation) {
-        return () -> null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -125,14 +60,7 @@ public class PrefetchingQueueListenerParser {
      * @see PrefetchingMessageListenerContainerProperties#desiredMinPrefetchedMessages() for more details
      */
     protected Supplier<Integer> desiredMinPrefetchedMessagesSupplier(final PrefetchingQueueListener annotation) {
-        final int desiredMinPrefetchedMessages;
-        if (!StringUtils.hasText(annotation.desiredMinPrefetchedMessagesString())) {
-            desiredMinPrefetchedMessages = annotation.desiredMinPrefetchedMessages();
-        } else {
-            desiredMinPrefetchedMessages =
-                Integer.parseInt(placeholderResolver.resolvePlaceholders(annotation.desiredMinPrefetchedMessagesString()));
-        }
-        return () -> desiredMinPrefetchedMessages;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -145,13 +73,7 @@ public class PrefetchingQueueListenerParser {
      * @see PrefetchingMessageListenerContainerProperties#maxPrefetchedMessages() for more details
      */
     protected Supplier<Integer> maxPrefetchedMessagesSupplier(final PrefetchingQueueListener annotation) {
-        final int maxPrefetchedMessages;
-        if (!StringUtils.hasText(annotation.maxPrefetchedMessagesString())) {
-            maxPrefetchedMessages = annotation.maxPrefetchedMessages();
-        } else {
-            maxPrefetchedMessages = Integer.parseInt(placeholderResolver.resolvePlaceholders(annotation.maxPrefetchedMessagesString()));
-        }
-        return () -> maxPrefetchedMessages;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -165,7 +87,7 @@ public class PrefetchingQueueListenerParser {
      * @see PrefetchingMessageListenerContainerProperties#errorBackoffTime() for more details
      */
     protected Supplier<Duration> errorBackoffTimeSupplier(final PrefetchingQueueListener annotation) {
-        return () -> null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -178,22 +100,7 @@ public class PrefetchingQueueListenerParser {
      * @see PrefetchingMessageListenerContainerProperties#messageVisibilityTimeout() for more details
      */
     protected Supplier<Duration> messageVisibilityTimeoutSupplier(final PrefetchingQueueListener annotation) {
-        final Duration messageVisibilityTimeout;
-        if (!StringUtils.hasText(annotation.messageVisibilityTimeoutInSecondsString())) {
-            final int visibilityTimeout = annotation.messageVisibilityTimeoutInSeconds();
-            if (visibilityTimeout < 0) {
-                messageVisibilityTimeout = null;
-            } else {
-                messageVisibilityTimeout = Duration.ofSeconds(visibilityTimeout);
-            }
-        } else {
-            messageVisibilityTimeout =
-                Duration.ofSeconds(
-                    Integer.parseInt(placeholderResolver.resolvePlaceholders(annotation.messageVisibilityTimeoutInSecondsString()))
-                );
-        }
-
-        return () -> messageVisibilityTimeout;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -206,8 +113,7 @@ public class PrefetchingQueueListenerParser {
      * @see PrefetchingMessageListenerContainerProperties#processAnyExtraRetrievedMessagesOnShutdown() () for more details
      */
     protected Supplier<Boolean> tryAndProcessAnyExtraRetrievedMessagesOnShutdownSupplier(final PrefetchingQueueListener annotation) {
-        final boolean tryAndProcessAnyExtraRetrievedMessagesOnShutdown = annotation.processAnyExtraRetrievedMessagesOnShutdown();
-        return () -> tryAndProcessAnyExtraRetrievedMessagesOnShutdown;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -220,7 +126,6 @@ public class PrefetchingQueueListenerParser {
      * @see PrefetchingMessageListenerContainerProperties#interruptThreadsProcessingMessagesOnShutdown() for more details
      */
     protected Supplier<Boolean> interruptThreadsProcessingMessagesOnShutdownSupplier(final PrefetchingQueueListener annotation) {
-        final boolean interruptThreadsProcessingMessagesOnShutdown = annotation.interruptThreadsProcessingMessagesOnShutdown();
-        return () -> interruptThreadsProcessingMessagesOnShutdown;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -17,7 +17,7 @@ public class MessageListeners {
      */
     @QueueListener(value = "firstClientQueue", sqsClient = "firstClient")
     public void firstClientMessageProcessing(@Payload final String payload) {
-        log.info("Message Received from firstClient#firstClientQueue: {}", payload);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -27,6 +27,6 @@ public class MessageListeners {
      */
     @QueueListener(value = "secondClientQueue", sqsClient = "secondClient")
     public void secondClientMessageProcessing(@Payload final String payload) {
-        log.info("Message Received from secondClient#secondClientQueue: {}", payload);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

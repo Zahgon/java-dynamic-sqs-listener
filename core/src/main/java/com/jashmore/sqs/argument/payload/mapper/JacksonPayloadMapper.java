@@ -15,14 +15,6 @@ public class JacksonPayloadMapper implements PayloadMapper {
 
     @Override
     public Object map(Message message, Class<?> clazz) throws PayloadMappingException {
-        if (clazz.equals(String.class)) {
-            return message.body();
-        }
-
-        try {
-            return objectMapper.readValue(message.body(), clazz);
-        } catch (final IOException exception) {
-            throw new PayloadMappingException("Error trying to resolve Payload for argument", exception);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

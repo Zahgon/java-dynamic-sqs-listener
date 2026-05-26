@@ -24,19 +24,11 @@ public class PayloadArgumentResolver implements ArgumentResolver<Object> {
 
     @Override
     public boolean canResolveParameter(final MethodParameter methodParameter) {
-        return AnnotationUtils.findParameterAnnotation(methodParameter, Payload.class).isPresent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Object resolveArgumentForParameter(
-        final QueueProperties queueProperties,
-        final MethodParameter methodParameter,
-        final Message message
-    ) throws ArgumentResolutionException {
-        try {
-            return payloadMapper.map(message, methodParameter.getParameter().getType());
-        } catch (final PayloadMappingException payloadMappingException) {
-            throw new ArgumentResolutionException(payloadMappingException);
-        }
+    public Object resolveArgumentForParameter(final QueueProperties queueProperties, final MethodParameter methodParameter, final Message message) throws ArgumentResolutionException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

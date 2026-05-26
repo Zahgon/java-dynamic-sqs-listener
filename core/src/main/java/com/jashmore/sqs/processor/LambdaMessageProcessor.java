@@ -20,9 +20,11 @@ import software.amazon.awssdk.services.sqs.model.Message;
 public class LambdaMessageProcessor implements MessageProcessor {
 
     private final SqsAsyncClient sqsAsyncClient;
+
     private final QueueProperties queueProperties;
 
     private final boolean usesAcknowledgeParameter;
+
     private final MessageProcessingFunction messageProcessingFunction;
 
     /**
@@ -32,14 +34,9 @@ public class LambdaMessageProcessor implements MessageProcessor {
      * @param queueProperties  the properties of the queue
      * @param messageProcessor the function to consume a message and return the future
      */
-    public LambdaMessageProcessor(
-        final SqsAsyncClient sqsAsyncClient,
-        final QueueProperties queueProperties,
-        final Consumer<Message> messageProcessor
-    ) {
+    public LambdaMessageProcessor(final SqsAsyncClient sqsAsyncClient, final QueueProperties queueProperties, final Consumer<Message> messageProcessor) {
         this.sqsAsyncClient = sqsAsyncClient;
         this.queueProperties = queueProperties;
-
         this.usesAcknowledgeParameter = false;
         this.messageProcessingFunction = (message, acknowledge, visibilityExtender) -> messageProcessor.accept(message);
     }
@@ -51,14 +48,9 @@ public class LambdaMessageProcessor implements MessageProcessor {
      * @param queueProperties  the properties of the queue
      * @param messageProcessor the function to consume a message and acknowledge
      */
-    public LambdaMessageProcessor(
-        final SqsAsyncClient sqsAsyncClient,
-        final QueueProperties queueProperties,
-        final BiConsumer<Message, Acknowledge> messageProcessor
-    ) {
+    public LambdaMessageProcessor(final SqsAsyncClient sqsAsyncClient, final QueueProperties queueProperties, final BiConsumer<Message, Acknowledge> messageProcessor) {
         this.sqsAsyncClient = sqsAsyncClient;
         this.queueProperties = queueProperties;
-
         this.usesAcknowledgeParameter = true;
         this.messageProcessingFunction = (message, acknowledge, visibilityExtender) -> messageProcessor.accept(message, acknowledge);
     }
@@ -75,15 +67,9 @@ public class LambdaMessageProcessor implements MessageProcessor {
      * @param ignoredForTypeErasure field needed due to type erasure
      * @param messageProcessor      the function to consume a message and visibility extender and return the future
      */
-    public LambdaMessageProcessor(
-        final SqsAsyncClient sqsAsyncClient,
-        final QueueProperties queueProperties,
-        @SuppressWarnings("unused") final boolean ignoredForTypeErasure,
-        final BiConsumer<Message, VisibilityExtender> messageProcessor
-    ) {
+    public LambdaMessageProcessor(final SqsAsyncClient sqsAsyncClient, final QueueProperties queueProperties, @SuppressWarnings("unused") final boolean ignoredForTypeErasure, final BiConsumer<Message, VisibilityExtender> messageProcessor) {
         this.sqsAsyncClient = sqsAsyncClient;
         this.queueProperties = queueProperties;
-
         this.usesAcknowledgeParameter = false;
         this.messageProcessingFunction = (message, acknowledge, visibilityExtender) -> messageProcessor.accept(message, visibilityExtender);
     }
@@ -95,50 +81,16 @@ public class LambdaMessageProcessor implements MessageProcessor {
      * @param queueProperties  the properties of the queue
      * @param messageProcessor the function to consume a message, acknowledge and visibility extender and return the future
      */
-    public LambdaMessageProcessor(
-        final SqsAsyncClient sqsAsyncClient,
-        final QueueProperties queueProperties,
-        final MessageProcessingFunction messageProcessor
-    ) {
+    public LambdaMessageProcessor(final SqsAsyncClient sqsAsyncClient, final QueueProperties queueProperties, final MessageProcessingFunction messageProcessor) {
         this.sqsAsyncClient = sqsAsyncClient;
         this.queueProperties = queueProperties;
-
         this.usesAcknowledgeParameter = true;
         this.messageProcessingFunction = messageProcessor;
     }
 
     @Override
     public CompletableFuture<?> processMessage(Message message, Supplier<CompletableFuture<?>> resolveMessageCallback) {
-        final Acknowledge acknowledge = resolveMessageCallback::get;
-        final VisibilityExtender visibilityExtender = new DefaultVisibilityExtender(sqsAsyncClient, queueProperties, message);
-        try {
-            messageProcessingFunction.processMessage(message, acknowledge, visibilityExtender);
-        } catch (final MessageProcessingException messageProcessingException) {
-            return CompletableFutureUtils.completedExceptionally(messageProcessingException);
-        } catch (final RuntimeException runtimeException) {
-            return CompletableFutureUtils.completedExceptionally(new MessageProcessingException(runtimeException));
-        }
-
-        if (usesAcknowledgeParameter) {
-            return CompletableFuture.completedFuture(null);
-        }
-
-        return CompletableFuture
-            .completedFuture(null)
-            .thenAccept(ignored -> {
-                try {
-                    resolveMessageCallback
-                        .get()
-                        .handle((i, throwable) -> {
-                            if (throwable != null) {
-                                log.error("Error resolving successfully processed message", throwable);
-                            }
-                            return null;
-                        });
-                } catch (final RuntimeException runtimeException) {
-                    log.error("Failed to trigger message resolving", runtimeException);
-                }
-            });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -146,6 +98,7 @@ public class LambdaMessageProcessor implements MessageProcessor {
      */
     @FunctionalInterface
     public interface MessageProcessingFunction {
+
         void processMessage(Message message, Acknowledge acknowledge, VisibilityExtender visibilityExtender);
     }
 }

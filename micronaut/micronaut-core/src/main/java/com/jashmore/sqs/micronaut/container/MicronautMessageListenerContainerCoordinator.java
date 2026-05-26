@@ -20,74 +20,63 @@ import lombok.extern.slf4j.Slf4j;
 public class MicronautMessageListenerContainerCoordinator implements MessageListenerContainerCoordinator {
 
     private final MicronautMessageListenerContainerCoordinatorProperties properties;
+
     private final MicronautMessageListenerContainerRegistry containerRegistry;
+
     private final AtomicBoolean isRunning = new AtomicBoolean(false);
 
-    public MicronautMessageListenerContainerCoordinator(
-        final MicronautMessageListenerContainerCoordinatorProperties properties,
-        final MicronautMessageListenerContainerRegistry containerRegistry
-    ) {
+    public MicronautMessageListenerContainerCoordinator(final MicronautMessageListenerContainerCoordinatorProperties properties, final MicronautMessageListenerContainerRegistry containerRegistry) {
         this.properties = properties;
         this.containerRegistry = containerRegistry;
     }
 
     @Override
     public Set<MessageListenerContainer> getContainers() {
-        return Set.copyOf(containerRegistry.getContainerMap().values());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void startAllContainers() {
-        runForAllContainers(MessageListenerContainer::start);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void startContainer(final String queueIdentifier) {
-        runForContainer(queueIdentifier, MessageListenerContainer::start);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void stopAllContainers() {
-        runForAllContainers(MessageListenerContainer::stop);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void stopContainer(final String queueIdentifier) {
-        runForContainer(queueIdentifier, MessageListenerContainer::stop);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     void start() {
-        if (!isRunning()) {
-            log.info("Starting MessageListenerContainerCoordinator");
-            startAllContainers();
-            isRunning.set(true);
-        } else {
-            log.warn("Received StartupEvent but already running");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     void stop() {
-        log.info("Stopping MessageListenerContainerCoordinator");
-        stopAllContainers();
-        isRunning.set(false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @EventListener
     public void onStartup(StartupEvent startupEvent) {
-        if (properties.isAutoStartContainersEnabled()) {
-            start();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @EventListener
     public void onShutdown(ShutdownEvent shutdownEvent) {
-        stop();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isRunning() {
-        return isRunning.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -96,11 +85,7 @@ public class MicronautMessageListenerContainerCoordinator implements MessageList
      * @param containerConsumer the consumer to call
      */
     private void runForAllContainers(final Consumer<MessageListenerContainer> containerConsumer) {
-        final CompletableFuture<?>[] allTaskCompletableFutures = getContainers()
-            .stream()
-            .map(container -> CompletableFuture.runAsync(() -> containerConsumer.accept(container)))
-            .toArray(CompletableFuture[]::new);
-
+        final CompletableFuture<?>[] allTaskCompletableFutures = getContainers().stream().map(container -> CompletableFuture.runAsync(() -> containerConsumer.accept(container))).toArray(CompletableFuture[]::new);
         try {
             CompletableFuture.allOf(allTaskCompletableFutures).get();
         } catch (InterruptedException interruptedException) {
@@ -118,10 +103,7 @@ public class MicronautMessageListenerContainerCoordinator implements MessageList
      * @param containerConsumer   the container consumer to run
      */
     private void runForContainer(final String containerIdentifier, final Consumer<MessageListenerContainer> containerConsumer) {
-        final MessageListenerContainer container = Optional
-            .ofNullable(containerRegistry.getContainerMap().get(containerIdentifier))
-            .orElseThrow(() -> new IllegalArgumentException("No container with the provided identifier"));
-
+        final MessageListenerContainer container = Optional.ofNullable(containerRegistry.getContainerMap().get(containerIdentifier)).orElseThrow(() -> new IllegalArgumentException("No container with the provided identifier"));
         containerConsumer.accept(container);
     }
 }

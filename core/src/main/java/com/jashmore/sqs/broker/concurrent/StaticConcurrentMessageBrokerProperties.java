@@ -23,17 +23,14 @@ import lombok.ToString;
 public final class StaticConcurrentMessageBrokerProperties implements ConcurrentMessageBrokerProperties {
 
     private final Integer concurrencyLevel;
+
     private final Duration preferredConcurrencyPollingRate;
+
     private final Duration errorBackoffTime;
 
-    public StaticConcurrentMessageBrokerProperties(
-        final Integer concurrencyLevel,
-        final Duration preferredConcurrencyPollingRate,
-        final Duration errorBackoffTime
-    ) {
+    public StaticConcurrentMessageBrokerProperties(final Integer concurrencyLevel, final Duration preferredConcurrencyPollingRate, final Duration errorBackoffTime) {
         Preconditions.checkNotNull(concurrencyLevel, "concurrencyLevel should not be null");
         Preconditions.checkPositiveOrZero(concurrencyLevel, "concurrencyLevel should be greater than or equal to zero");
-
         this.concurrencyLevel = concurrencyLevel;
         this.preferredConcurrencyPollingRate = preferredConcurrencyPollingRate;
         this.errorBackoffTime = errorBackoffTime;
@@ -42,20 +39,20 @@ public final class StaticConcurrentMessageBrokerProperties implements Concurrent
     @PositiveOrZero
     @Override
     public int getConcurrencyLevel() {
-        return concurrencyLevel;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @PositiveOrZero
     @Override
     public Duration getConcurrencyPollingRate() {
-        return preferredConcurrencyPollingRate;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @PositiveOrZero
     @Override
     public Duration getErrorBackoffTime() {
-        return errorBackoffTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

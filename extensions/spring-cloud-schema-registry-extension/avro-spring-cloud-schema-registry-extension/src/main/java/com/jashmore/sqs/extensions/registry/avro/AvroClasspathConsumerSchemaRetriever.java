@@ -1,7 +1,6 @@
 package com.jashmore.sqs.extensions.registry.avro;
 
 import static java.util.stream.Collectors.toMap;
-
 import com.jashmore.sqs.extensions.registry.ConsumerSchemaRetriever;
 import com.jashmore.sqs.extensions.registry.ConsumerSchemaRetrieverException;
 import java.io.IOException;
@@ -27,27 +26,18 @@ public class AvroClasspathConsumerSchemaRetriever implements ConsumerSchemaRetri
 
     public AvroClasspathConsumerSchemaRetriever(final List<Resource> schemaImports, final List<Resource> schemaLocations) {
         final Schema.Parser parser = new Schema.Parser();
-        classSchemaMap =
-            Stream
-                .of(schemaImports, schemaLocations)
-                .filter(Objects::nonNull)
-                .flatMap(List::stream)
-                .distinct()
-                .map(resource -> {
-                    try {
-                        return parser.parse(resource.getInputStream());
-                    } catch (AvroTypeException | SchemaParseException | IOException exception) {
-                        throw new AvroSchemaProcessingException("Error processing schema definition: " + resource.getFilename(), exception);
-                    }
-                })
-                .collect(toMap(this::getClassForSchema, Function.identity()));
+        classSchemaMap = Stream.of(schemaImports, schemaLocations).filter(Objects::nonNull).flatMap(List::stream).distinct().map(resource -> {
+            try {
+                return parser.parse(resource.getInputStream());
+            } catch (AvroTypeException | SchemaParseException | IOException exception) {
+                throw new AvroSchemaProcessingException("Error processing schema definition: " + resource.getFilename(), exception);
+            }
+        }).collect(toMap(this::getClassForSchema, Function.identity()));
     }
 
     @Override
     public Schema getSchema(final Class<?> clazz) {
-        return Optional
-            .ofNullable(classSchemaMap.get(clazz))
-            .orElseThrow(() -> new ConsumerSchemaRetrieverException("Could not schema for class: " + clazz.getName()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Class<?> getClassForSchema(final Schema schema) {

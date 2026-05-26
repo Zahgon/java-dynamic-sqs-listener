@@ -17,22 +17,18 @@ import software.amazon.awssdk.services.sqs.model.Message;
 public class DefaultVisibilityExtender implements VisibilityExtender {
 
     private final SqsAsyncClient sqsAsyncClient;
+
     private final QueueProperties queueProperties;
+
     private final Message message;
 
     @Override
     public Future<?> extend() {
-        return extend(DEFAULT_VISIBILITY_EXTENSION_IN_SECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Future<?> extend(final int visibilityExtensionInSeconds) {
-        final ChangeMessageVisibilityRequest changeMessageVisibilityRequest = ChangeMessageVisibilityRequest
-            .builder()
-            .queueUrl(queueProperties.getQueueUrl())
-            .receiptHandle(message.receiptHandle())
-            .visibilityTimeout(visibilityExtensionInSeconds)
-            .build();
-        return sqsAsyncClient.changeMessageVisibility(changeMessageVisibilityRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

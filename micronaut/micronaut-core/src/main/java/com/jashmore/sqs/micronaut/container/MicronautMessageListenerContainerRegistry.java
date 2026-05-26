@@ -14,14 +14,10 @@ public class MicronautMessageListenerContainerRegistry {
     private final ConcurrentMap<String, MessageListenerContainer> messageListenerContainers = new ConcurrentHashMap<>();
 
     synchronized void put(MessageListenerContainer container) {
-        if (messageListenerContainers.containsKey(container.getIdentifier())) {
-            throw new IllegalStateException("Created two MessageListenerContainers with the same identifier: " + container.getIdentifier());
-        }
-        log.debug("Created MessageListenerContainer with id: {}", container.getIdentifier());
-        messageListenerContainers.put(container.getIdentifier(), container);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Map<String, MessageListenerContainer> getContainerMap() {
-        return Map.copyOf(messageListenerContainers);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

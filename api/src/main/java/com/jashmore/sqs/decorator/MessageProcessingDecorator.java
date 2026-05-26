@@ -15,6 +15,7 @@ import software.amazon.awssdk.services.sqs.model.Message;
 @SuppressWarnings("unused")
 @ThreadSafe
 public interface MessageProcessingDecorator {
+
     /**
      * Apply decorations to the thread before the message is handed to the message listener to process.
      *
@@ -24,7 +25,9 @@ public interface MessageProcessingDecorator {
      * @param context details about the message processing functionality, e.g. identifier for this message processor
      * @param message the message being processed
      */
-    default void onPreMessageProcessing(MessageProcessingContext context, Message message) {}
+    default void onPreMessageProcessing(MessageProcessingContext context, Message message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     /**
      * Method called when the processing of the message has failed.
@@ -43,7 +46,9 @@ public interface MessageProcessingDecorator {
      * @param message   the message being processed
      * @param throwable the exception thrown
      */
-    default void onMessageProcessingFailure(MessageProcessingContext context, Message message, Throwable throwable) {}
+    default void onMessageProcessingFailure(MessageProcessingContext context, Message message, Throwable throwable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     /**
      * Method called when the message has successfully been processed, but not necessarily that the message is considered a success and will be marked
@@ -60,7 +65,9 @@ public interface MessageProcessingDecorator {
      * @param message the message being processed
      * @param object  the value that was resolved from the message listener function or {@link CompletableFuture}
      */
-    default void onMessageProcessingSuccess(MessageProcessingContext context, Message message, @Nullable Object object) {}
+    default void onMessageProcessingSuccess(MessageProcessingContext context, Message message, @Nullable Object object) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     /**
      * Method called when the thread that was used to execute the message listener is done.
@@ -79,7 +86,9 @@ public interface MessageProcessingDecorator {
      * @param context details about the message processing functionality, e.g. identifier for this message processor
      * @param message the message being processed
      */
-    default void onMessageProcessingThreadComplete(MessageProcessingContext context, Message message) {}
+    default void onMessageProcessingThreadComplete(MessageProcessingContext context, Message message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     /**
      * Method called if the message was successfully processed and it is attempting to resolve the message.
@@ -99,7 +108,9 @@ public interface MessageProcessingDecorator {
      * @param context details about the message processing functionality, e.g. identifier for this message processor
      * @param message the message being processed
      */
-    default void onMessageResolve(MessageProcessingContext context, Message message) {}
+    default void onMessageResolve(MessageProcessingContext context, Message message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     /**
      * Method called if the message was successfully processed and the call to resolve the message was successful.
@@ -122,7 +133,9 @@ public interface MessageProcessingDecorator {
      * @param context details about the message processing functionality, e.g. identifier for this message processor
      * @param message the message being processed
      */
-    default void onMessageResolvedSuccess(MessageProcessingContext context, Message message) {}
+    default void onMessageResolvedSuccess(MessageProcessingContext context, Message message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     /**
      * Method called if the message was successfully processed but the call to resolve the message was unsuccessful.
@@ -146,5 +159,7 @@ public interface MessageProcessingDecorator {
      * @param message   the message being processed
      * @param throwable the exception that was thrown while resolving the message
      */
-    default void onMessageResolvedFailure(MessageProcessingContext context, Message message, Throwable throwable) {}
+    default void onMessageResolvedFailure(MessageProcessingContext context, Message message, Throwable throwable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

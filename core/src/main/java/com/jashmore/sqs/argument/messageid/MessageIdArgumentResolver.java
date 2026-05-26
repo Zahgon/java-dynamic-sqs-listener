@@ -14,18 +14,11 @@ public class MessageIdArgumentResolver implements ArgumentResolver<String> {
 
     @Override
     public boolean canResolveParameter(final MethodParameter methodParameter) {
-        return (
-            methodParameter.getParameter().getType().isAssignableFrom(String.class) &&
-            AnnotationUtils.findParameterAnnotation(methodParameter, MessageId.class).isPresent()
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public String resolveArgumentForParameter(
-        final QueueProperties queueProperties,
-        final MethodParameter methodParameter,
-        final Message message
-    ) throws ArgumentResolutionException {
-        return message.messageId();
+    public String resolveArgumentForParameter(final QueueProperties queueProperties, final MethodParameter methodParameter, final Message message) throws ArgumentResolutionException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

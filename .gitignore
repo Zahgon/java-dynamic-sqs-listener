@@ -51,3 +51,7 @@ hs_err_pid*
 !gradle-wrapper.jar
 
 .micronaut/
+.aider*
+logs/
+.commit0_scripts/
+.github/workflows/

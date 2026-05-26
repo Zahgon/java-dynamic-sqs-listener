@@ -28,14 +28,12 @@ import lombok.extern.slf4j.Slf4j;
 public abstract class MicronautListenerMethodProcessor<T extends Annotation> implements ExecutableMethodProcessor<T> {
 
     private final MessageListenerContainerFactory factory;
+
     private final ApplicationContext applicationContext;
+
     private final MicronautMessageListenerContainerRegistry containerRegistry;
 
-    protected MicronautListenerMethodProcessor(
-        MessageListenerContainerFactory messageListenerContainerFactory,
-        ApplicationContext applicationContext,
-        MicronautMessageListenerContainerRegistry containerRegistry
-    ) {
+    protected MicronautListenerMethodProcessor(MessageListenerContainerFactory messageListenerContainerFactory, ApplicationContext applicationContext, MicronautMessageListenerContainerRegistry containerRegistry) {
         this.factory = messageListenerContainerFactory;
         this.applicationContext = applicationContext;
         this.containerRegistry = containerRegistry;
@@ -43,22 +41,16 @@ public abstract class MicronautListenerMethodProcessor<T extends Annotation> imp
 
     @Override
     public void process(BeanDefinition<?> beanDefinition, ExecutableMethod<?, ?> executableMethod) {
-        Object bean = applicationContext.getBean(beanDefinition);
-        factory.buildContainer(bean, executableMethod.getTargetMethod()).ifPresent(containerRegistry::put);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*
      * Implementations
      */
-
     @Singleton
     public static class MicronautQueueListenerMethodProcessor extends MicronautListenerMethodProcessor<QueueListener> {
 
-        public MicronautQueueListenerMethodProcessor(
-            @Named("queueListener") MessageListenerContainerFactory messageListenerContainerFactory,
-            ApplicationContext applicationContext,
-            MicronautMessageListenerContainerRegistry containerRegistry
-        ) {
+        public MicronautQueueListenerMethodProcessor(@Named("queueListener") MessageListenerContainerFactory messageListenerContainerFactory, ApplicationContext applicationContext, MicronautMessageListenerContainerRegistry containerRegistry) {
             super(messageListenerContainerFactory, applicationContext, containerRegistry);
         }
     }
@@ -66,24 +58,15 @@ public abstract class MicronautListenerMethodProcessor<T extends Annotation> imp
     @Singleton
     public static class MicronautFifoQueueListenerMethodProcessor extends MicronautListenerMethodProcessor<FifoQueueListener> {
 
-        public MicronautFifoQueueListenerMethodProcessor(
-            @Named("fifoQueueListener") MessageListenerContainerFactory messageListenerContainerFactory,
-            ApplicationContext applicationContext,
-            MicronautMessageListenerContainerRegistry containerRegistry
-        ) {
+        public MicronautFifoQueueListenerMethodProcessor(@Named("fifoQueueListener") MessageListenerContainerFactory messageListenerContainerFactory, ApplicationContext applicationContext, MicronautMessageListenerContainerRegistry containerRegistry) {
             super(messageListenerContainerFactory, applicationContext, containerRegistry);
         }
     }
 
     @Singleton
-    public static class MicronautPrefetchingQueueListenerMethodProcessor
-        extends MicronautListenerMethodProcessor<PrefetchingQueueListener> {
+    public static class MicronautPrefetchingQueueListenerMethodProcessor extends MicronautListenerMethodProcessor<PrefetchingQueueListener> {
 
-        public MicronautPrefetchingQueueListenerMethodProcessor(
-            @Named("prefetchingQueueListener") MessageListenerContainerFactory messageListenerContainerFactory,
-            ApplicationContext applicationContext,
-            MicronautMessageListenerContainerRegistry containerRegistry
-        ) {
+        public MicronautPrefetchingQueueListenerMethodProcessor(@Named("prefetchingQueueListener") MessageListenerContainerFactory messageListenerContainerFactory, ApplicationContext applicationContext, MicronautMessageListenerContainerRegistry containerRegistry) {
             super(messageListenerContainerFactory, applicationContext, containerRegistry);
         }
     }

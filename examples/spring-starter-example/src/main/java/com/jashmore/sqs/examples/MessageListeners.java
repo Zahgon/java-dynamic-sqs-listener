@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 public class MessageListeners {
 
     private final AtomicInteger numberMessagesConcurrentlyBeingProcessed = new AtomicInteger(0);
+
     private final AtomicInteger numberMessagesConcurrentlyBeingProcessedBatching = new AtomicInteger(0);
 
     /**
@@ -23,12 +24,7 @@ public class MessageListeners {
      */
     @QueueListener(value = "anotherTest", concurrencyLevel = 4, batchSize = 4)
     public void batching(@Payload final String payload) throws InterruptedException {
-        try {
-            log.info("{} Batching Message Received: {}", numberMessagesConcurrentlyBeingProcessedBatching.incrementAndGet(), payload);
-            Thread.sleep(500);
-        } finally {
-            numberMessagesConcurrentlyBeingProcessedBatching.decrementAndGet();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -39,11 +35,6 @@ public class MessageListeners {
      */
     @PrefetchingQueueListener(value = "test", concurrencyLevel = 4, desiredMinPrefetchedMessages = 40, maxPrefetchedMessages = 50)
     public void prefetching(@Payload final String payload) throws InterruptedException {
-        try {
-            log.info("{} Prefetching Message Received: {}", numberMessagesConcurrentlyBeingProcessed.incrementAndGet(), payload);
-            Thread.sleep(500);
-        } finally {
-            numberMessagesConcurrentlyBeingProcessed.decrementAndGet();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -12,9 +12,7 @@ public class Preconditions {
      * @param errorMessage the error message for the exception
      */
     public void checkNotNull(Object value, String errorMessage) {
-        if (value == null) {
-            throw new NullPointerException(errorMessage);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -24,9 +22,7 @@ public class Preconditions {
      * @param errorMessage the error message for the exception
      */
     public void checkPositiveOrZero(int value, String errorMessage) {
-        if (value < 0) {
-            throw new IllegalArgumentException(errorMessage);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -36,8 +32,6 @@ public class Preconditions {
      * @param errorMessage the error message for the exception
      */
     public void checkArgument(boolean value, String errorMessage) {
-        if (!value) {
-            throw new IllegalArgumentException(errorMessage);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

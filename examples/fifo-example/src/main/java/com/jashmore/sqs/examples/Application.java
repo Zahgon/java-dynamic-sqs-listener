@@ -13,13 +13,11 @@ import software.amazon.awssdk.services.sqs.SqsAsyncClient;
 public class Application {
 
     public static void main(String[] args) {
-        SpringApplication.run(Application.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Bean
     public SqsAsyncClient sqsAsyncClient() {
-        return new ElasticMqSqsAsyncClient(
-            SqsQueuesConfig.QueueConfig.builder().queueName("test-queue.fifo").fifoQueue(true).visibilityTimeout(10).build()
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

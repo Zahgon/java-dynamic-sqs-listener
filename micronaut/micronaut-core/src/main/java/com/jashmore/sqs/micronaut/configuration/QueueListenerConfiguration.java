@@ -58,11 +58,7 @@ public class QueueListenerConfiguration {
     @Secondary
     @Bean(preDestroy = "close")
     public SqsAsyncClient sqsAsyncClient(@Nullable AwsRegionProvider awsRegionProvider) {
-        SqsAsyncClientBuilder builder = SqsAsyncClient.builder();
-        if (awsRegionProvider != null) {
-            builder.region(awsRegionProvider.getRegion());
-        }
-        return builder.build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -82,7 +78,7 @@ public class QueueListenerConfiguration {
     @Singleton
     @Secondary
     public SqsAsyncClientProvider sqsAsyncClientProvider(final SqsAsyncClient defaultClient) {
-        return new DefaultSqsAsyncClientProvider(defaultClient, Collections.emptyMap());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Factory
@@ -100,7 +96,7 @@ public class QueueListenerConfiguration {
          */
         @Singleton
         public ArgumentResolverService defaultArgumentResolverService(final List<ArgumentResolver<?>> argumentResolvers) {
-            return new DelegatingArgumentResolverService(argumentResolvers);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Factory
@@ -108,42 +104,39 @@ public class QueueListenerConfiguration {
 
             @Singleton
             public SqsListenerObjectMapperSupplier objectMapperSupplier(@Nullable final ObjectMapper objectMapper) {
-                final ObjectMapper actualObjectMapper = (objectMapper != null) ? objectMapper : new ObjectMapper();
-                return () -> actualObjectMapper;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Singleton
             public PayloadArgumentResolver payloadArgumentResolver(final SqsListenerObjectMapperSupplier objectMapperSupplier) {
-                return new PayloadArgumentResolver(new JacksonPayloadMapper(objectMapperSupplier.get()));
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Singleton
             public MessageIdArgumentResolver messageIdArgumentResolver() {
-                return new MessageIdArgumentResolver();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Singleton
             public MessageSystemAttributeArgumentResolver messageSystemAttributeArgumentResolver() {
-                return new MessageSystemAttributeArgumentResolver();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Singleton
-            public MessageAttributeArgumentResolver messageAttributeArgumentResolver(
-                final SqsListenerObjectMapperSupplier objectMapperSupplier
-            ) {
-                return new MessageAttributeArgumentResolver(objectMapperSupplier.get());
+            public MessageAttributeArgumentResolver messageAttributeArgumentResolver(final SqsListenerObjectMapperSupplier objectMapperSupplier) {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Singleton
             public MessageArgumentResolver messageArgumentResolver() {
-                return new MessageArgumentResolver();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }
 
     @Singleton
     public PlaceholderResolver placeholderResolver(final Environment environment) {
-        return new MicronautPlaceholderResolver(environment);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -154,7 +147,7 @@ public class QueueListenerConfiguration {
      */
     @Singleton
     public QueueResolver queueResolver(final PlaceholderResolver placeholderResolver) {
-        return new DefaultPlaceholderQueueResolver(placeholderResolver);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Factory
@@ -164,18 +157,13 @@ public class QueueListenerConfiguration {
         public static class MessageProcessingDecoratorFactories {
 
             @Singleton
-            public DecoratingMessageProcessorFactory decoratingMessageProcessorFactory(
-                final List<MessageProcessingDecorator> globalDecorators,
-                final List<MessageProcessingDecoratorFactory<? extends MessageProcessingDecorator>> messageProcessingDecoratorFactories
-            ) {
-                return new DecoratingMessageProcessorFactory(globalDecorators, messageProcessingDecoratorFactories);
+            public DecoratingMessageProcessorFactory decoratingMessageProcessorFactory(final List<MessageProcessingDecorator> globalDecorators, final List<MessageProcessingDecoratorFactory<? extends MessageProcessingDecorator>> messageProcessingDecoratorFactories) {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Singleton
-            public AutoVisibilityExtenderMessageProcessingDecoratorFactory autoVisibilityExtendMessageProcessingDecoratorFactory(
-                final PlaceholderResolver placeholderResolver
-            ) {
-                return new AutoVisibilityExtenderMessageProcessingDecoratorFactory(placeholderResolver);
+            public AutoVisibilityExtenderMessageProcessingDecoratorFactory autoVisibilityExtendMessageProcessingDecoratorFactory(final PlaceholderResolver placeholderResolver) {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
@@ -191,71 +179,35 @@ public class QueueListenerConfiguration {
 
             @Singleton
             public QueueListenerParser queueListenerParser(final PlaceholderResolver placeholderResolver) {
-                return new QueueListenerParser(placeholderResolver);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Singleton
             @Named("queueListener")
-            public MessageListenerContainerFactory basicMessageListenerContainerFactory(
-                final ArgumentResolverService argumentResolverService,
-                final SqsAsyncClientProvider sqsAsyncClientProvider,
-                final QueueResolver queueResolver,
-                final QueueListenerParser queueListenerParser,
-                final DecoratingMessageProcessorFactory decoratingMessageProcessorFactory
-            ) {
-                return new BasicAnnotationMessageListenerContainerFactory(
-                    argumentResolverService,
-                    sqsAsyncClientProvider,
-                    queueResolver,
-                    queueListenerParser,
-                    decoratingMessageProcessorFactory
-                );
+            public MessageListenerContainerFactory basicMessageListenerContainerFactory(final ArgumentResolverService argumentResolverService, final SqsAsyncClientProvider sqsAsyncClientProvider, final QueueResolver queueResolver, final QueueListenerParser queueListenerParser, final DecoratingMessageProcessorFactory decoratingMessageProcessorFactory) {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Singleton
             public PrefetchingQueueListenerParser prefetchingQueueListenerParser(final PlaceholderResolver placeholderResolver) {
-                return new PrefetchingQueueListenerParser(placeholderResolver);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Singleton
             @Named("prefetchingQueueListener")
-            public MessageListenerContainerFactory prefetchingMessageListenerContainerFactory(
-                final ArgumentResolverService argumentResolverService,
-                final SqsAsyncClientProvider sqsAsyncClientProvider,
-                final QueueResolver queueResolver,
-                final PrefetchingQueueListenerParser prefetchingQueueListenerParser,
-                final DecoratingMessageProcessorFactory decoratingMessageProcessorFactory
-            ) {
-                return new PrefetchingAnnotationMessageListenerContainerFactory(
-                    argumentResolverService,
-                    sqsAsyncClientProvider,
-                    queueResolver,
-                    prefetchingQueueListenerParser,
-                    decoratingMessageProcessorFactory
-                );
+            public MessageListenerContainerFactory prefetchingMessageListenerContainerFactory(final ArgumentResolverService argumentResolverService, final SqsAsyncClientProvider sqsAsyncClientProvider, final QueueResolver queueResolver, final PrefetchingQueueListenerParser prefetchingQueueListenerParser, final DecoratingMessageProcessorFactory decoratingMessageProcessorFactory) {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Singleton
             public FifoQueueListenerParser fifoMessageListenerParser(final PlaceholderResolver placeholderResolver) {
-                return new FifoQueueListenerParser(placeholderResolver);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Singleton
             @Named("fifoQueueListener")
-            public MessageListenerContainerFactory fifoMessageListenerContainerFactory(
-                final ArgumentResolverService argumentResolverService,
-                final SqsAsyncClientProvider sqsAsyncClientProvider,
-                final QueueResolver queueResolver,
-                final FifoQueueListenerParser fifoQueueListenerParser,
-                final DecoratingMessageProcessorFactory decoratingMessageProcessorFactory
-            ) {
-                return new FifoAnnotationMessageListenerContainerFactory(
-                    argumentResolverService,
-                    sqsAsyncClientProvider,
-                    queueResolver,
-                    fifoQueueListenerParser,
-                    decoratingMessageProcessorFactory
-                );
+            public MessageListenerContainerFactory fifoMessageListenerContainerFactory(final ArgumentResolverService argumentResolverService, final SqsAsyncClientProvider sqsAsyncClientProvider, final QueueResolver queueResolver, final FifoQueueListenerParser fifoQueueListenerParser, final DecoratingMessageProcessorFactory decoratingMessageProcessorFactory) {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

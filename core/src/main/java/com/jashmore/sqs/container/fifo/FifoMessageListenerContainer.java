@@ -49,109 +49,86 @@ public class FifoMessageListenerContainer implements MessageListenerContainer {
 
     private final MessageListenerContainer delegate;
 
-    public FifoMessageListenerContainer(
-        final String identifier,
-        final QueueProperties queueProperties,
-        final SqsAsyncClient sqsAsyncClient,
-        final Supplier<MessageProcessor> messageProcessorSupplier,
-        final FifoMessageListenerContainerProperties properties
-    ) {
-        this.delegate =
-            new CoreMessageListenerContainer(
-                identifier,
-                messageBrokerSupplier(properties),
-                messageRetrieverSupplier(queueProperties, sqsAsyncClient, properties),
-                messageProcessorSupplier,
-                messageResolverSupplier(queueProperties, sqsAsyncClient),
-                StaticCoreMessageListenerContainerProperties
-                    .builder()
-                    .shouldInterruptThreadsProcessingMessagesOnShutdown(properties.interruptThreadsProcessingMessagesOnShutdown())
-                    .shouldProcessAnyExtraRetrievedMessagesOnShutdown(false)
-                    .build()
-            );
+    public FifoMessageListenerContainer(final String identifier, final QueueProperties queueProperties, final SqsAsyncClient sqsAsyncClient, final Supplier<MessageProcessor> messageProcessorSupplier, final FifoMessageListenerContainerProperties properties) {
+        this.delegate = new CoreMessageListenerContainer(identifier, messageBrokerSupplier(properties), messageRetrieverSupplier(queueProperties, sqsAsyncClient, properties), messageProcessorSupplier, messageResolverSupplier(queueProperties, sqsAsyncClient), StaticCoreMessageListenerContainerProperties.builder().shouldInterruptThreadsProcessingMessagesOnShutdown(properties.interruptThreadsProcessingMessagesOnShutdown()).shouldProcessAnyExtraRetrievedMessagesOnShutdown(false).build());
     }
 
     private Supplier<MessageBroker> messageBrokerSupplier(final FifoMessageListenerContainerProperties properties) {
-        return () ->
-            new GroupingMessageBroker(
-                new GroupingMessageBrokerProperties() {
-                    @Override
-                    public @PositiveOrZero int getConcurrencyLevel() {
-                        return properties.concurrencyLevel();
-                    }
+        return () -> new GroupingMessageBroker(new GroupingMessageBrokerProperties() {
 
-                    @Override
-                    public @Nullable @Positive Duration getConcurrencyPollingRate() {
-                        return properties.concurrencyPollingRate();
-                    }
+            @Override
+            @PositiveOrZero
+            public int getConcurrencyLevel() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-                    @Override
-                    public @Nullable @PositiveOrZero Duration getErrorBackoffTime() {
-                        return properties.errorBackoffTime();
-                    }
+            @Override
+            @Nullable
+            @Positive
+            public Duration getConcurrencyPollingRate() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-                    @Override
-                    public int getMaximumNumberOfCachedMessageGroups() {
-                        return properties.maximumCachedMessageGroups();
-                    }
+            @Override
+            @Nullable
+            @PositiveOrZero
+            public Duration getErrorBackoffTime() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-                    @Override
-                    public Function<Message, String> messageGroupingFunction() {
-                        return message -> message.attributes().get(MessageSystemAttributeName.MESSAGE_GROUP_ID);
-                    }
+            @Override
+            public int getMaximumNumberOfCachedMessageGroups() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-                    @Override
-                    public boolean purgeExtraMessagesInGroupOnError() {
-                        return true;
-                    }
+            @Override
+            public Function<Message, String> messageGroupingFunction() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-                    @Override
-                    public boolean processCachedMessagesOnShutdown() {
-                        return properties.tryAndProcessAnyExtraRetrievedMessagesOnShutdown();
-                    }
-                }
-            );
+            @Override
+            public boolean purgeExtraMessagesInGroupOnError() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @Override
+            public boolean processCachedMessagesOnShutdown() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        });
     }
 
-    private Supplier<MessageRetriever> messageRetrieverSupplier(
-        final QueueProperties queueProperties,
-        final SqsAsyncClient sqsAsyncClient,
-        final FifoMessageListenerContainerProperties properties
-    ) {
-        return () ->
-            new BatchingMessageRetriever(
-                queueProperties,
-                sqsAsyncClient,
-                new BatchingMessageRetrieverProperties() {
-                    @Override
-                    @Positive
-                    @Max(AwsConstants.MAX_NUMBER_OF_MESSAGES_FROM_SQS)
-                    public int getBatchSize() {
-                        return properties.maximumMessagesInMessageGroup();
-                    }
+    private Supplier<MessageRetriever> messageRetrieverSupplier(final QueueProperties queueProperties, final SqsAsyncClient sqsAsyncClient, final FifoMessageListenerContainerProperties properties) {
+        return () -> new BatchingMessageRetriever(queueProperties, sqsAsyncClient, new BatchingMessageRetrieverProperties() {
 
-                    @Override
-                    @Nullable
-                    @Positive
-                    public Duration getBatchingPeriod() {
-                        return Duration.ofSeconds(5);
-                    }
+            @Override
+            @Positive
+            @Max(AwsConstants.MAX_NUMBER_OF_MESSAGES_FROM_SQS)
+            public int getBatchSize() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-                    @Override
-                    @Nullable
-                    @Positive
-                    public Duration getMessageVisibilityTimeout() {
-                        return properties.messageVisibilityTimeout();
-                    }
+            @Override
+            @Nullable
+            @Positive
+            public Duration getBatchingPeriod() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-                    @Override
-                    @Nullable
-                    @PositiveOrZero
-                    public Duration getErrorBackoffTime() {
-                        return properties.errorBackoffTime();
-                    }
-                }
-            );
+            @Override
+            @Nullable
+            @Positive
+            public Duration getMessageVisibilityTimeout() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @Override
+            @Nullable
+            @PositiveOrZero
+            public Duration getErrorBackoffTime() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        });
     }
 
     private Supplier<MessageResolver> messageResolverSupplier(final QueueProperties queueProperties, final SqsAsyncClient sqsAsyncClient) {
@@ -160,21 +137,21 @@ public class FifoMessageListenerContainer implements MessageListenerContainer {
 
     @Override
     public String getIdentifier() {
-        return delegate.getIdentifier();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<?> start() {
-        return delegate.start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void stop() {
-        delegate.stop();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void stop(Duration duration) {
-        delegate.stop(duration);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

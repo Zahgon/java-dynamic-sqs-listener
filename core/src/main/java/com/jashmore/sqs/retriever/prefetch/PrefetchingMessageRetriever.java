@@ -3,7 +3,6 @@ package com.jashmore.sqs.retriever.prefetch;
 import static com.jashmore.sqs.aws.AwsConstants.MAX_SQS_RECEIVE_WAIT_TIME_IN_SECONDS;
 import static com.jashmore.sqs.retriever.prefetch.PrefetchingMessageRetrieverConstants.DEFAULT_ERROR_BACKOFF_TIMEOUT;
 import static com.jashmore.sqs.util.properties.PropertyUtils.safelyGetPositiveOrZeroDuration;
-
 import com.jashmore.sqs.QueueProperties;
 import com.jashmore.sqs.aws.AwsConstants;
 import com.jashmore.sqs.retriever.MessageRetriever;
@@ -60,98 +59,37 @@ import software.amazon.awssdk.services.sqs.model.ReceiveMessageResponse;
 public class PrefetchingMessageRetriever implements MessageRetriever {
 
     private final SqsAsyncClient sqsAsyncClient;
+
     private final QueueProperties queueProperties;
+
     private final PrefetchingMessageRetrieverProperties properties;
 
     private final PrefetchingMessageFutureConsumerQueue pairConsumerQueue;
+
     private final int maxPrefetchedMessages;
 
-    public PrefetchingMessageRetriever(
-        final SqsAsyncClient sqsAsyncClient,
-        final QueueProperties queueProperties,
-        final PrefetchingMessageRetrieverProperties properties
-    ) {
+    public PrefetchingMessageRetriever(final SqsAsyncClient sqsAsyncClient, final QueueProperties queueProperties, final PrefetchingMessageRetrieverProperties properties) {
         Preconditions.checkNotNull(sqsAsyncClient, "sqsAsyncClient");
         Preconditions.checkNotNull(queueProperties, "queueProperties");
         Preconditions.checkNotNull(properties, "properties");
-
         this.sqsAsyncClient = sqsAsyncClient;
         this.queueProperties = queueProperties;
         this.properties = properties;
-
         this.maxPrefetchedMessages = properties.getMaxPrefetchedMessages();
         final int desiredMinPrefetchedMessages = properties.getDesiredMinPrefetchedMessages();
-
-        Preconditions.checkArgument(
-            maxPrefetchedMessages >= desiredMinPrefetchedMessages,
-            "maxPrefetchedMessages should be greater than or equal to desiredMinPrefetchedMessages"
-        );
+        Preconditions.checkArgument(maxPrefetchedMessages >= desiredMinPrefetchedMessages, "maxPrefetchedMessages should be greater than or equal to desiredMinPrefetchedMessages");
         Preconditions.checkArgument(desiredMinPrefetchedMessages > 0, "desiredMinPrefetchedMessages must be greater than zero");
-
         pairConsumerQueue = new PrefetchingMessageFutureConsumerQueue(desiredMinPrefetchedMessages);
     }
 
     @Override
     public CompletableFuture<Message> retrieveMessage() {
-        final CompletableFuture<Message> completableFuture = new CompletableFuture<>();
-        pairConsumerQueue.pushCompletableFuture(completableFuture);
-        return completableFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<Message> run() {
-        log.info("Started MessageRetriever");
-
-        final List<Message> listsNotPublished = new LinkedList<>();
-        while (!Thread.currentThread().isInterrupted()) {
-            try {
-                pairConsumerQueue.blockUntilFreeSlotForMessage();
-                final List<Message> messages = CompletableFuture
-                    .supplyAsync(this::buildReceiveMessageRequest)
-                    .thenCompose(sqsAsyncClient::receiveMessage)
-                    .thenApply(ReceiveMessageResponse::messages)
-                    .get();
-
-                log.debug("Received {} messages", messages.size());
-
-                final ListIterator<Message> messageListIterator = messages.listIterator();
-                while (messageListIterator.hasNext()) {
-                    final Message message = messageListIterator.next();
-                    try {
-                        pairConsumerQueue.pushMessage(message);
-                    } catch (final InterruptedException interruptedException) {
-                        log.debug("Thread interrupted while adding messages into internal queue. Exiting...");
-                        listsNotPublished.add(message);
-                        messageListIterator.forEachRemaining(listsNotPublished::add);
-                        Thread.currentThread().interrupt();
-                        break;
-                    }
-                }
-            } catch (final InterruptedException exception) {
-                log.debug("Thread interrupted while requesting messages. Exiting...");
-                break;
-            } catch (final ExecutionException | RuntimeException exception) {
-                // Supposedly the SqsAsyncClient can get interrupted and this will remove the interrupted status from the thread and then wrap it
-                // in it's own version of the interrupted exception...If this happens when the retriever is being shut down it will keep on processing
-                // because it does not realise it is being shut down, therefore we have to check for this and quit if necessary
-                if (exception instanceof ExecutionException) {
-                    final Throwable executionExceptionCause = exception.getCause();
-                    if (
-                        executionExceptionCause instanceof SdkClientException &&
-                        executionExceptionCause.getCause() instanceof SdkInterruptedException
-                    ) {
-                        log.debug("Thread interrupted receiving messages");
-                        break;
-                    }
-                }
-                log.error("Exception thrown when retrieving messages", exception);
-                performBackoff();
-            }
-        }
-
-        final QueueDrain pairQueue = pairConsumerQueue.drain();
-        pairQueue.getFuturesWaitingForMessages().forEach(future -> future.cancel(true));
-        return CollectionUtils.immutableListFrom(pairQueue.getMessagesAvailableForProcessing(), listsNotPublished);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -162,30 +100,18 @@ public class PrefetchingMessageRetriever implements MessageRetriever {
     private ReceiveMessageRequest buildReceiveMessageRequest() {
         final int numberOfPrefetchSlotsLeft = maxPrefetchedMessages - pairConsumerQueue.getNumberOfBatchedMessages();
         final int numberOfMessagesToObtain = Math.min(AwsConstants.MAX_NUMBER_OF_MESSAGES_FROM_SQS, numberOfPrefetchSlotsLeft);
-
         log.debug("Retrieving {} messages asynchronously", numberOfMessagesToObtain);
-        final ReceiveMessageRequest.Builder requestBuilder = ReceiveMessageRequest
-            .builder()
-            .queueUrl(queueProperties.getQueueUrl())
-            .messageSystemAttributeNames(MessageSystemAttributeName.ALL)
-            .messageAttributeNames(QueueAttributeName.ALL.toString())
-            .waitTimeSeconds(MAX_SQS_RECEIVE_WAIT_TIME_IN_SECONDS)
-            .maxNumberOfMessages(numberOfMessagesToObtain);
+        final ReceiveMessageRequest.Builder requestBuilder = ReceiveMessageRequest.builder().queueUrl(queueProperties.getQueueUrl()).messageSystemAttributeNames(MessageSystemAttributeName.ALL).messageAttributeNames(QueueAttributeName.ALL.toString()).waitTimeSeconds(MAX_SQS_RECEIVE_WAIT_TIME_IN_SECONDS).maxNumberOfMessages(numberOfMessagesToObtain);
         final Duration visibilityTimeout = properties.getMessageVisibilityTimeout();
         if (visibilityTimeout != null && visibilityTimeout.getSeconds() > 0) {
             requestBuilder.visibilityTimeout((int) visibilityTimeout.getSeconds());
         }
-
         return requestBuilder.build();
     }
 
     private void performBackoff() {
         try {
-            final Duration errorBackoffTime = safelyGetPositiveOrZeroDuration(
-                "errorBackoffTime",
-                properties::getErrorBackoffTime,
-                DEFAULT_ERROR_BACKOFF_TIMEOUT
-            );
+            final Duration errorBackoffTime = safelyGetPositiveOrZeroDuration("errorBackoffTime", properties::getErrorBackoffTime, DEFAULT_ERROR_BACKOFF_TIMEOUT);
             log.debug("Backing off for {}ms", errorBackoffTime.toMillis());
             Thread.sleep(errorBackoffTime.toMillis());
         } catch (final InterruptedException interruptedException) {

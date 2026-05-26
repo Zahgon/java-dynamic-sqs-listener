@@ -20,11 +20,6 @@ public class ScheduledQueueListenerEnabler {
      */
     @Scheduled(initialDelay = 10_000, fixedDelay = 30_000)
     public void turnOfSqsListener() throws InterruptedException {
-        log.info("Turning off SQS Listener for a short period");
-
-        messageListenerContainerCoordinator.stopAllContainers();
-        Thread.sleep(5_000);
-        log.info("Turning SQS Listener back on");
-        messageListenerContainerCoordinator.startAllContainers();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

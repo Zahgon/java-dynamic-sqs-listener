@@ -22,42 +22,18 @@ import software.amazon.awssdk.services.sqs.model.Message;
 public class MessageListeners {
 
     private final SqsAsyncClient sqsAsyncClient;
+
     private final Tracing tracing;
 
     @SuppressWarnings("unused")
     @QueueListener(value = "test")
     @NewSpan("wrapped-message-processing")
     public void processingMessage(Message message) throws InterruptedException {
-        log.info("Waiting one second");
-
-        Thread.sleep(1000);
-        final ScopedSpan span = tracing.tracer().startScopedSpan("some-processing");
-        try {
-            Thread.sleep(600);
-            log.info("Processing message: {}", message.body());
-        } finally {
-            span.finish();
-        }
-
-        Thread.sleep(1000);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Scheduled(fixedRate = 10_000)
     public void sendMessageToQueue() throws Exception {
-        log.info("Sending message");
-
-        final ScopedSpan span = tracing.tracer().startScopedSpan("get-queue-url");
-        final String queueUrl;
-        try {
-            // we block so when we send the message we are in the same trace context
-            queueUrl =
-                sqsAsyncClient
-                    .getQueueUrl(builder -> builder.queueName("test"))
-                    .thenApply(GetQueueUrlResponse::queueUrl)
-                    .get(1, TimeUnit.MINUTES);
-        } finally {
-            span.finish();
-        }
-        sqsAsyncClient.sendMessage(builder -> builder.queueUrl(queueUrl).messageBody(UUID.randomUUID().toString()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

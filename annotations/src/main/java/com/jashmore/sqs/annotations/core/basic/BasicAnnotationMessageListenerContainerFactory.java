@@ -21,39 +21,15 @@ public class BasicAnnotationMessageListenerContainerFactory implements MessageLi
 
     private final AnnotationMessageListenerContainerFactory<QueueListener> delegate;
 
-    public BasicAnnotationMessageListenerContainerFactory(
-        final ArgumentResolverService argumentResolverService,
-        final SqsAsyncClientProvider sqsAsyncClientProvider,
-        final QueueResolver queueResolver,
-        final QueueListenerParser queueListenerParser,
-        final DecoratingMessageProcessorFactory decoratingMessageProcessorFactory
-    ) {
-        this.delegate =
-            new AnnotationMessageListenerContainerFactory<>(
-                QueueListener.class,
-                QueueListener::identifier,
-                QueueListener::sqsClient,
-                QueueListener::value,
-                queueResolver,
-                sqsAsyncClientProvider,
-                decoratingMessageProcessorFactory,
-                argumentResolverService,
-                details -> {
-                    final BatchingMessageListenerContainerProperties properties = queueListenerParser.parse(details.annotation);
-                    return new BatchingMessageListenerContainer(
-                        details.identifier,
-                        details.queueProperties,
-                        details.sqsAsyncClient,
-                        details.messageProcessorSupplier,
-                        properties
-                    );
-                }
-            );
+    public BasicAnnotationMessageListenerContainerFactory(final ArgumentResolverService argumentResolverService, final SqsAsyncClientProvider sqsAsyncClientProvider, final QueueResolver queueResolver, final QueueListenerParser queueListenerParser, final DecoratingMessageProcessorFactory decoratingMessageProcessorFactory) {
+        this.delegate = new AnnotationMessageListenerContainerFactory<>(QueueListener.class, QueueListener::identifier, QueueListener::sqsClient, QueueListener::value, queueResolver, sqsAsyncClientProvider, decoratingMessageProcessorFactory, argumentResolverService, details -> {
+            final BatchingMessageListenerContainerProperties properties = queueListenerParser.parse(details.annotation);
+            return new BatchingMessageListenerContainer(details.identifier, details.queueProperties, details.sqsAsyncClient, details.messageProcessorSupplier, properties);
+        });
     }
 
     @Override
-    public Optional<MessageListenerContainer> buildContainer(final Object bean, final Method method)
-        throws MessageListenerContainerInitialisationException {
-        return this.delegate.buildContainer(bean, method);
+    public Optional<MessageListenerContainer> buildContainer(final Object bean, final Method method) throws MessageListenerContainerInitialisationException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

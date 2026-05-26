@@ -30,117 +30,87 @@ public class PrefetchingMessageListenerContainer implements MessageListenerConta
 
     private final MessageListenerContainer delegate;
 
-    public PrefetchingMessageListenerContainer(
-        final String identifier,
-        final QueueProperties queueProperties,
-        final SqsAsyncClient sqsAsyncClient,
-        final Supplier<MessageProcessor> messageProcessorSupplier,
-        final PrefetchingMessageListenerContainerProperties properties
-    ) {
-        delegate =
-            new CoreMessageListenerContainer(
-                identifier,
-                buildMessageBrokerSupplier(properties),
-                buildMessageRetrieverSupplier(properties, queueProperties, sqsAsyncClient),
-                messageProcessorSupplier,
-                buildMessageResolverSupplier(queueProperties, sqsAsyncClient),
-                StaticCoreMessageListenerContainerProperties
-                    .builder()
-                    .shouldProcessAnyExtraRetrievedMessagesOnShutdown(properties.processAnyExtraRetrievedMessagesOnShutdown())
-                    .shouldInterruptThreadsProcessingMessagesOnShutdown(properties.interruptThreadsProcessingMessagesOnShutdown())
-                    .build()
-            );
+    public PrefetchingMessageListenerContainer(final String identifier, final QueueProperties queueProperties, final SqsAsyncClient sqsAsyncClient, final Supplier<MessageProcessor> messageProcessorSupplier, final PrefetchingMessageListenerContainerProperties properties) {
+        delegate = new CoreMessageListenerContainer(identifier, buildMessageBrokerSupplier(properties), buildMessageRetrieverSupplier(properties, queueProperties, sqsAsyncClient), messageProcessorSupplier, buildMessageResolverSupplier(queueProperties, sqsAsyncClient), StaticCoreMessageListenerContainerProperties.builder().shouldProcessAnyExtraRetrievedMessagesOnShutdown(properties.processAnyExtraRetrievedMessagesOnShutdown()).shouldInterruptThreadsProcessingMessagesOnShutdown(properties.interruptThreadsProcessingMessagesOnShutdown()).build());
     }
 
     private Supplier<MessageBroker> buildMessageBrokerSupplier(final PrefetchingMessageListenerContainerProperties properties) {
-        return () ->
-            new ConcurrentMessageBroker(
-                new ConcurrentMessageBrokerProperties() {
-                    @PositiveOrZero
-                    @Override
-                    public int getConcurrencyLevel() {
-                        return properties.concurrencyLevel();
-                    }
+        return () -> new ConcurrentMessageBroker(new ConcurrentMessageBrokerProperties() {
 
-                    @Nullable
-                    @Positive
-                    @Override
-                    public Duration getConcurrencyPollingRate() {
-                        return properties.concurrencyPollingRate();
-                    }
+            @PositiveOrZero
+            @Override
+            public int getConcurrencyLevel() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-                    @Nullable
-                    @PositiveOrZero
-                    @Override
-                    public Duration getErrorBackoffTime() {
-                        return properties.errorBackoffTime();
-                    }
-                }
-            );
+            @Nullable
+            @Positive
+            @Override
+            public Duration getConcurrencyPollingRate() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @Nullable
+            @PositiveOrZero
+            @Override
+            public Duration getErrorBackoffTime() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        });
     }
 
-    private Supplier<MessageRetriever> buildMessageRetrieverSupplier(
-        final PrefetchingMessageListenerContainerProperties properties,
-        final QueueProperties queueProperties,
-        final SqsAsyncClient sqsAsyncClient
-    ) {
-        return () ->
-            new PrefetchingMessageRetriever(
-                sqsAsyncClient,
-                queueProperties,
-                new PrefetchingMessageRetrieverProperties() {
-                    @Positive
-                    @Override
-                    public int getDesiredMinPrefetchedMessages() {
-                        return properties.desiredMinPrefetchedMessages();
-                    }
+    private Supplier<MessageRetriever> buildMessageRetrieverSupplier(final PrefetchingMessageListenerContainerProperties properties, final QueueProperties queueProperties, final SqsAsyncClient sqsAsyncClient) {
+        return () -> new PrefetchingMessageRetriever(sqsAsyncClient, queueProperties, new PrefetchingMessageRetrieverProperties() {
 
-                    @Override
-                    public @Positive int getMaxPrefetchedMessages() {
-                        return properties.maxPrefetchedMessages();
-                    }
+            @Positive
+            @Override
+            public int getDesiredMinPrefetchedMessages() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-                    @Nullable
-                    @Positive
-                    @Override
-                    public Duration getMessageVisibilityTimeout() {
-                        return properties.messageVisibilityTimeout();
-                    }
+            @Override
+            @Positive
+            public int getMaxPrefetchedMessages() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-                    @Nullable
-                    @PositiveOrZero
-                    @Override
-                    public Duration getErrorBackoffTime() {
-                        return properties.errorBackoffTime();
-                    }
-                }
-            );
+            @Nullable
+            @Positive
+            @Override
+            public Duration getMessageVisibilityTimeout() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @Nullable
+            @PositiveOrZero
+            @Override
+            public Duration getErrorBackoffTime() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        });
     }
 
-    private Supplier<MessageResolver> buildMessageResolverSupplier(
-        final QueueProperties queueProperties,
-        final SqsAsyncClient sqsAsyncClient
-    ) {
+    private Supplier<MessageResolver> buildMessageResolverSupplier(final QueueProperties queueProperties, final SqsAsyncClient sqsAsyncClient) {
         return () -> new BatchingMessageResolver(queueProperties, sqsAsyncClient);
     }
 
     @Override
     public String getIdentifier() {
-        return delegate.getIdentifier();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<?> start() {
-        return delegate.start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void stop() {
-        delegate.stop();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void stop(final Duration duration) {
-        delegate.stop(duration);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

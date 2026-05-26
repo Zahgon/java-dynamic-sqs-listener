@@ -21,94 +21,50 @@ import software.amazon.awssdk.services.sqs.model.MessageSystemAttributeName;
 public class BasicXrayMessageProcessingDecorator implements MessageProcessingDecorator {
 
     private static final String SEGMENT_CONTEXT_ATTRIBUTE_NAME = BasicXrayMessageProcessingDecorator.class.getSimpleName() + ":segment";
-    private static final String SUBSEGMENT_CONTEXT_ATTRIBUTE_NAME =
-        BasicXrayMessageProcessingDecorator.class.getSimpleName() + ":subsegment";
+
+    private static final String SUBSEGMENT_CONTEXT_ATTRIBUTE_NAME = BasicXrayMessageProcessingDecorator.class.getSimpleName() + ":subsegment";
+
     private static final String DEFAULT_SEGMENT_NAME = "message-listener";
 
     private final AWSXRayRecorder recorder;
+
     private final DecoratorSegmentNamingStrategy segmentNamingStrategy;
+
     private final DecoratorSegmentMutator segmentMutator;
+
     private final DecoratorSubsegmentNamingStrategy subsegmentNamingStrategy;
+
     private final DecoratorSubsegmentMutator subsegmentMutator;
+
     private final boolean generateSubsegment;
 
     public BasicXrayMessageProcessingDecorator(final Options options) {
         this.recorder = options.recorder != null ? options.recorder : AWSXRay.getGlobalRecorder();
-        this.segmentNamingStrategy =
-            options.segmentNamingStrategy != null
-                ? options.segmentNamingStrategy
-                : new StaticDecoratorSegmentNamingStrategy(DEFAULT_SEGMENT_NAME);
+        this.segmentNamingStrategy = options.segmentNamingStrategy != null ? options.segmentNamingStrategy : new StaticDecoratorSegmentNamingStrategy(DEFAULT_SEGMENT_NAME);
         this.segmentMutator = options.segmentMutator;
-        this.subsegmentNamingStrategy =
-            options.subsegmentNamingStrategy != null
-                ? options.subsegmentNamingStrategy
-                : (context, message) -> context.getListenerIdentifier();
+        this.subsegmentNamingStrategy = options.subsegmentNamingStrategy != null ? options.subsegmentNamingStrategy : (context, message) -> context.getListenerIdentifier();
         this.subsegmentMutator = options.subsegmentMutator;
         this.generateSubsegment = options.generateSubsegment != null ? options.generateSubsegment : true;
     }
 
     @Override
     public void onPreMessageProcessing(final MessageProcessingContext context, final Message message) {
-        final Segment segment = recorder.beginSegment(segmentNamingStrategy.getSegmentName(context, message));
-        final String rawTraceHeader = message.attributes().get(MessageSystemAttributeName.AWS_TRACE_HEADER);
-        if (rawTraceHeader != null) {
-            final TraceHeader traceHeader = TraceHeader.fromString(rawTraceHeader);
-            segment.setTraceId(traceHeader.getRootTraceId());
-            segment.setParentId(traceHeader.getParentId());
-            segment.setSampled(traceHeader.getSampled().equals(TraceHeader.SampleDecision.SAMPLED));
-        }
-        if (segmentMutator != null) {
-            segmentMutator.mutateSegment(segment, context, message);
-        }
-        context.setAttribute(SEGMENT_CONTEXT_ATTRIBUTE_NAME, segment);
-
-        if (generateSubsegment) {
-            final Subsegment subsegment = recorder.beginSubsegment(subsegmentNamingStrategy.getSubsegmentName(context, message));
-            if (subsegmentMutator != null) {
-                subsegmentMutator.mutateSubsegment(subsegment, context, message);
-            }
-            context.setAttribute(SUBSEGMENT_CONTEXT_ATTRIBUTE_NAME, subsegment);
-            recorder.setTraceEntity(subsegment);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onMessageProcessingFailure(final MessageProcessingContext context, final Message message, final Throwable throwable) {
-        final Subsegment subsegment = context.getAttribute(SUBSEGMENT_CONTEXT_ATTRIBUTE_NAME);
-        if (subsegment != null) {
-            recorder.setTraceEntity(subsegment);
-            subsegment.addException(throwable);
-            recorder.endSubsegment();
-        }
-
-        final Segment segment = context.getAttribute(SEGMENT_CONTEXT_ATTRIBUTE_NAME);
-        if (segment != null) {
-            recorder.setTraceEntity(segment);
-            segment.addException(throwable);
-            recorder.endSegment();
-        }
-        recorder.clearTraceEntity();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onMessageProcessingSuccess(final MessageProcessingContext context, final Message message, @Nullable final Object object) {
-        final Subsegment subsegment = context.getAttribute(SUBSEGMENT_CONTEXT_ATTRIBUTE_NAME);
-        if (subsegment != null) {
-            recorder.setTraceEntity(subsegment);
-            recorder.endSubsegment();
-        }
-
-        final Segment segment = context.getAttribute(SEGMENT_CONTEXT_ATTRIBUTE_NAME);
-        if (segment != null) {
-            recorder.setTraceEntity(segment);
-            recorder.endSegment();
-        }
-        recorder.clearTraceEntity();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onMessageProcessingThreadComplete(final MessageProcessingContext context, final Message message) {
-        recorder.clearTraceEntity();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Value
@@ -121,12 +77,14 @@ public class BasicXrayMessageProcessingDecorator implements MessageProcessingDec
          * <p>If this is not set, the {@link AWSXRay#getGlobalRecorder()} will be used.
          */
         AWSXRayRecorder recorder;
+
         /**
          * Strategy for naming the Segment that will be started when processing a message.
          *
          * <p>If this is not set, all segments will have the name {@link #DEFAULT_SEGMENT_NAME}.
          */
         DecoratorSegmentNamingStrategy segmentNamingStrategy;
+
         /**
          * Optional mutator that can be used to add custom configuration for the segment started.
          */
@@ -146,6 +104,7 @@ public class BasicXrayMessageProcessingDecorator implements MessageProcessingDec
          * <p>If this is not set, all subsegments will have the same name as the message listener identifier.
          */
         DecoratorSubsegmentNamingStrategy subsegmentNamingStrategy;
+
         /**
          * Optional mutator that can be used to add custom configuration for the subsegment started.
          */

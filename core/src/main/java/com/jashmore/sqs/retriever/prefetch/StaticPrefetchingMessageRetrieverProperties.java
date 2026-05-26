@@ -22,31 +22,32 @@ public class StaticPrefetchingMessageRetrieverProperties implements PrefetchingM
     private final Integer maxPrefetchedMessages;
 
     private final Duration messageVisibilityTimeout;
+
     private final Duration errorBackoffTime;
 
     @Override
     @Positive
     public int getDesiredMinPrefetchedMessages() {
-        return desiredMinPrefetchedMessages;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Min(1)
     public int getMaxPrefetchedMessages() {
-        return maxPrefetchedMessages;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
     @Positive
     public Duration getMessageVisibilityTimeout() {
-        return messageVisibilityTimeout;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
     @PositiveOrZero
     public Duration getErrorBackoffTime() {
-        return errorBackoffTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

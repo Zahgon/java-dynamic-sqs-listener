@@ -11,14 +11,13 @@ import java.util.List;
 public class FifoQueueListenerAnnotationTransformer implements NamedAnnotationTransformer {
 
     @Override
-    public @NonNull String getName() {
-        return "com.jashmore.sqs.annotations.core.fifo.FifoQueueListener";
+    @NonNull
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<AnnotationValue<?>> transform(AnnotationValue<Annotation> annotation, VisitorContext visitorContext) {
-        return List.of(
-            annotation.mutate().stereotype(AnnotationValue.builder(Executable.class).member("processOnStartup", true).build()).build()
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

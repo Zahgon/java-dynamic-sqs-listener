@@ -1,7 +1,6 @@
 package com.jashmore.sqs.brave;
 
 import static java.util.stream.Collectors.toMap;
-
 import brave.Span;
 import brave.Tracing;
 import brave.propagation.TraceContext;
@@ -35,7 +34,9 @@ public class SendMessageBatchTracingExecutionInterceptor implements ExecutionInt
     static final ExecutionAttribute<Map<String, Span>> MESSAGE_SPANS_EXECUTION_ATTRIBUTE = new ExecutionAttribute<>("message-spans");
 
     private final Tracing tracing;
+
     private final SpanDecorator spanDecorator;
+
     private final TraceContext.Injector<Map<String, MessageAttributeValue>> messageAttributeInjector;
 
     public SendMessageBatchTracingExecutionInterceptor(final Tracing tracing) {
@@ -46,11 +47,7 @@ public class SendMessageBatchTracingExecutionInterceptor implements ExecutionInt
         this(tracing, spanDecorator, SendMessageRemoteSetter.create(tracing));
     }
 
-    public SendMessageBatchTracingExecutionInterceptor(
-        final Tracing tracing,
-        final SpanDecorator spanDecorator,
-        final TraceContext.Injector<Map<String, MessageAttributeValue>> injector
-    ) {
+    public SendMessageBatchTracingExecutionInterceptor(final Tracing tracing, final SpanDecorator spanDecorator, final TraceContext.Injector<Map<String, MessageAttributeValue>> injector) {
         this.tracing = tracing;
         this.spanDecorator = spanDecorator;
         this.messageAttributeInjector = injector;
@@ -58,103 +55,17 @@ public class SendMessageBatchTracingExecutionInterceptor implements ExecutionInt
 
     @Override
     public void beforeExecution(final Context.BeforeExecution context, final ExecutionAttributes executionAttributes) {
-        if (!(context.request() instanceof SendMessageBatchRequest)) {
-            return;
-        }
-
-        final SendMessageBatchRequest request = (SendMessageBatchRequest) context.request();
-        final Map<String, Span> messageSpans = request
-            .entries()
-            .stream()
-            .collect(toMap(SendMessageBatchRequestEntry::id, entry -> startSpanForMessage(request, entry)));
-
-        executionAttributes.putAttribute(MESSAGE_SPANS_EXECUTION_ATTRIBUTE, messageSpans);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SdkRequest modifyRequest(final Context.ModifyRequest context, final ExecutionAttributes executionAttributes) {
-        if (!(context.request() instanceof SendMessageBatchRequest)) {
-            return context.request();
-        }
-
-        final Map<String, Span> messageSpans = executionAttributes.getAttribute(MESSAGE_SPANS_EXECUTION_ATTRIBUTE);
-        if (messageSpans == null) {
-            // someone deleted our attribute...
-            return context.request();
-        }
-
-        final SendMessageBatchRequest request = (SendMessageBatchRequest) context.request();
-        final List<SendMessageBatchRequestEntry> updatedEntries = request
-            .entries()
-            .stream()
-            .map(requestEntry -> injectSpanInformationIntoMessage(requestEntry, messageSpans.get(requestEntry.id())))
-            .collect(Collectors.toList());
-
-        return request.toBuilder().entries(updatedEntries).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void afterExecution(final Context.AfterExecution context, final ExecutionAttributes executionAttributes) {
-        if (!(context.request() instanceof SendMessageBatchRequest)) {
-            return;
-        }
-
-        final SendMessageBatchRequest request = (SendMessageBatchRequest) context.request();
-
-        final Map<String, Span> individualMessageSpans = executionAttributes.getAttribute(MESSAGE_SPANS_EXECUTION_ATTRIBUTE);
-        if (individualMessageSpans == null) {
-            // someone deleted our attribute...
-            return;
-        }
-
-        if (!context.httpResponse().isSuccessful()) {
-            individualMessageSpans
-                .values()
-                .forEach(span -> {
-                    try {
-                        spanDecorator.decorateRequestFailedMessageSpan(request, context.httpResponse(), span);
-                        span.error(new RuntimeException("Error placing message onto SQS queue"));
-                    } finally {
-                        span.finish();
-                    }
-                });
-            return;
-        }
-
-        final SendMessageBatchResponse response = (SendMessageBatchResponse) context.response();
-
-        response
-            .successful()
-            .forEach(result -> {
-                final Span messageSpan = individualMessageSpans.get(result.id());
-                if (messageSpan == null) {
-                    // for some reason the individual message's span cannot be found
-                    return;
-                }
-
-                try {
-                    spanDecorator.decorateMessageSuccessfulSpan(response, context.httpResponse(), result, messageSpan);
-                } finally {
-                    messageSpan.finish();
-                }
-            });
-
-        response
-            .failed()
-            .forEach(result -> {
-                final Span messageSpan = individualMessageSpans.get(result.id());
-                if (messageSpan == null) {
-                    // for some reason the individual message's span cannot be found
-                    return;
-                }
-
-                try {
-                    spanDecorator.decorateMessageFailureSpan(response, context.httpResponse(), result, messageSpan);
-                    messageSpan.error(new RuntimeException("Error placing message onto SQS queue"));
-                } finally {
-                    messageSpan.finish();
-                }
-            });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Span startSpanForMessage(final SendMessageBatchRequest request, final SendMessageBatchRequestEntry requestEntry) {
@@ -162,16 +73,13 @@ public class SendMessageBatchTracingExecutionInterceptor implements ExecutionInt
         if (!messageSpan.isNoop()) {
             spanDecorator.decorateMessageSpan(request, requestEntry, messageSpan);
         }
-
         messageSpan.start();
         return messageSpan;
     }
 
     private SendMessageBatchRequestEntry injectSpanInformationIntoMessage(final SendMessageBatchRequestEntry entry, final Span span) {
         final Map<String, MessageAttributeValue> currentMessageAttributes = new HashMap<>(entry.messageAttributes());
-
         messageAttributeInjector.inject(span.context(), currentMessageAttributes);
-
         return entry.toBuilder().messageAttributes(currentMessageAttributes).build();
     }
 
@@ -184,7 +92,9 @@ public class SendMessageBatchTracingExecutionInterceptor implements ExecutionInt
      */
     @SuppressWarnings("unused")
     public interface SpanDecorator {
-        SpanDecorator DEFAULT = new SpanDecorator() {};
+
+        SpanDecorator DEFAULT = new SpanDecorator() {
+        };
 
         /**
          * Decorate the message span before the message is sent to SQS.
@@ -194,11 +104,7 @@ public class SendMessageBatchTracingExecutionInterceptor implements ExecutionInt
          * @param span    the span corresponding to this message
          */
         default void decorateMessageSpan(final SendMessageBatchRequest request, final SendMessageBatchRequestEntry entry, final Span span) {
-            span.kind(Span.Kind.PRODUCER);
-            span.name("sqs-send-message-batch");
-            span.remoteServiceName("aws-sqs");
-            span.tag("queue.url", request.queueUrl());
-            span.tag("message.request.id", entry.id());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
@@ -208,12 +114,8 @@ public class SendMessageBatchTracingExecutionInterceptor implements ExecutionInt
          * @param httpResponse the http response that indicates the failure
          * @param span         the span to apply decorations to
          */
-        default void decorateRequestFailedMessageSpan(
-            final SendMessageBatchRequest request,
-            final SdkHttpResponse httpResponse,
-            final Span span
-        ) {
-            span.tag("response.code", String.valueOf(httpResponse.statusCode()));
+        default void decorateRequestFailedMessageSpan(final SendMessageBatchRequest request, final SdkHttpResponse httpResponse, final Span span) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
@@ -224,13 +126,8 @@ public class SendMessageBatchTracingExecutionInterceptor implements ExecutionInt
          * @param entry        the message entry that was a success
          * @param span         the span corresponding to this message
          */
-        default void decorateMessageSuccessfulSpan(
-            final SendMessageBatchResponse response,
-            final SdkHttpResponse httpResponse,
-            final SendMessageBatchResultEntry entry,
-            final Span span
-        ) {
-            span.tag("message.id", entry.messageId());
+        default void decorateMessageSuccessfulSpan(final SendMessageBatchResponse response, final SdkHttpResponse httpResponse, final SendMessageBatchResultEntry entry, final Span span) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
@@ -244,11 +141,8 @@ public class SendMessageBatchTracingExecutionInterceptor implements ExecutionInt
          * @param entry        the message entry that was a failure
          * @param span         the span corresponding to this message
          */
-        default void decorateMessageFailureSpan(
-            final SendMessageBatchResponse response,
-            final SdkHttpResponse httpResponse,
-            final BatchResultErrorEntry entry,
-            final Span span
-        ) {}
+        default void decorateMessageFailureSpan(final SendMessageBatchResponse response, final SdkHttpResponse httpResponse, final BatchResultErrorEntry entry, final Span span) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 }

@@ -28,39 +28,15 @@ public class FifoAnnotationMessageListenerContainerFactory implements MessageLis
 
     private final AnnotationMessageListenerContainerFactory<FifoQueueListener> delegate;
 
-    public FifoAnnotationMessageListenerContainerFactory(
-        final ArgumentResolverService argumentResolverService,
-        final SqsAsyncClientProvider sqsAsyncClientProvider,
-        final QueueResolver queueResolver,
-        final FifoQueueListenerParser annotationParser,
-        final DecoratingMessageProcessorFactory decoratingMessageProcessorFactory
-    ) {
-        this.delegate =
-            new AnnotationMessageListenerContainerFactory<>(
-                FifoQueueListener.class,
-                FifoQueueListener::identifier,
-                FifoQueueListener::sqsClient,
-                FifoQueueListener::value,
-                queueResolver,
-                sqsAsyncClientProvider,
-                decoratingMessageProcessorFactory,
-                argumentResolverService,
-                details -> {
-                    final FifoMessageListenerContainerProperties properties = annotationParser.parse(details.annotation);
-                    return new FifoMessageListenerContainer(
-                        details.identifier,
-                        details.queueProperties,
-                        details.sqsAsyncClient,
-                        details.messageProcessorSupplier,
-                        properties
-                    );
-                }
-            );
+    public FifoAnnotationMessageListenerContainerFactory(final ArgumentResolverService argumentResolverService, final SqsAsyncClientProvider sqsAsyncClientProvider, final QueueResolver queueResolver, final FifoQueueListenerParser annotationParser, final DecoratingMessageProcessorFactory decoratingMessageProcessorFactory) {
+        this.delegate = new AnnotationMessageListenerContainerFactory<>(FifoQueueListener.class, FifoQueueListener::identifier, FifoQueueListener::sqsClient, FifoQueueListener::value, queueResolver, sqsAsyncClientProvider, decoratingMessageProcessorFactory, argumentResolverService, details -> {
+            final FifoMessageListenerContainerProperties properties = annotationParser.parse(details.annotation);
+            return new FifoMessageListenerContainer(details.identifier, details.queueProperties, details.sqsAsyncClient, details.messageProcessorSupplier, properties);
+        });
     }
 
     @Override
-    public Optional<MessageListenerContainer> buildContainer(Object bean, Method method)
-        throws MessageListenerContainerInitialisationException {
-        return this.delegate.buildContainer(bean, method);
+    public Optional<MessageListenerContainer> buildContainer(Object bean, Method method) throws MessageListenerContainerInitialisationException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

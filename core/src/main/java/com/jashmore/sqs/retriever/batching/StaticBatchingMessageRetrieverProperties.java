@@ -15,34 +15,37 @@ import lombok.Value;
 public class StaticBatchingMessageRetrieverProperties implements BatchingMessageRetrieverProperties {
 
     int batchSize;
+
     Duration batchingPeriod;
+
     Duration messageVisibilityTimeout;
+
     Duration errorBackoffTime;
 
     @Positive
     @Override
     public int getBatchSize() {
-        return batchSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Positive
     @Override
     public Duration getBatchingPeriod() {
-        return batchingPeriod;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Positive
     @Override
     public Duration getMessageVisibilityTimeout() {
-        return messageVisibilityTimeout;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @PositiveOrZero
     @Override
     public Duration getErrorBackoffTime() {
-        return errorBackoffTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

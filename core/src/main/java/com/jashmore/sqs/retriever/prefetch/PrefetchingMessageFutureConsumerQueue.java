@@ -32,10 +32,13 @@ import software.amazon.awssdk.services.sqs.model.Message;
 class PrefetchingMessageFutureConsumerQueue {
 
     private final Queue<CompletableFuture<Message>> futureQueue;
+
     private final Queue<Message> messageQueue;
+
     private final Integer messageCapacity;
 
     private final ReentrantLock lock = new ReentrantLock();
+
     private final Condition messageQueueNotFull = lock.newCondition();
 
     /**
@@ -57,25 +60,7 @@ class PrefetchingMessageFutureConsumerQueue {
      * @param completableFuture the future to include in the queue
      */
     void pushCompletableFuture(@Nonnull CompletableFuture<Message> completableFuture) {
-        final Message message;
-        lock.lock();
-        try {
-            message = messageQueue.poll();
-            // We took a message of the queue resulting in it not being full anymore so we should signal this
-            if (message != null && (messageQueue.size() + 1 == messageCapacity)) {
-                messageQueueNotFull.signal();
-            }
-
-            if (message == null) {
-                futureQueue.add(completableFuture);
-            }
-        } finally {
-            lock.unlock();
-        }
-
-        if (message != null) {
-            completableFuture.complete(message);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -89,25 +74,7 @@ class PrefetchingMessageFutureConsumerQueue {
      * @throws InterruptedException if the thread was interrupted while waiting for the lock or adding a message onto the internal message queue
      */
     void pushMessage(@Nonnull final Message message) throws InterruptedException {
-        CompletableFuture<Message> completableFuture;
-        lock.lockInterruptibly();
-        try {
-            // Keep waiting for an empty slot in the message queue. Note that each iteration rechecks if a future was added in the case that multiple futures
-            // were added since an empty slot opened
-            while ((completableFuture = futureQueue.poll()) == null && messageQueue.size() == messageCapacity) {
-                messageQueueNotFull.await();
-            }
-
-            if (completableFuture == null) {
-                messageQueue.add(message);
-            }
-        } finally {
-            lock.unlock();
-        }
-
-        if (completableFuture != null) {
-            completableFuture.complete(message);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -116,14 +83,7 @@ class PrefetchingMessageFutureConsumerQueue {
      * @throws InterruptedException if the thread was interrupted while waiting for a slot
      */
     void blockUntilFreeSlotForMessage() throws InterruptedException {
-        lock.lockInterruptibly();
-        try {
-            while (messageQueue.size() == messageCapacity) {
-                messageQueueNotFull.await();
-            }
-        } finally {
-            lock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -132,7 +92,7 @@ class PrefetchingMessageFutureConsumerQueue {
      * @return the total messages batched
      */
     int getNumberOfBatchedMessages() {
-        return messageQueue.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -141,19 +101,6 @@ class PrefetchingMessageFutureConsumerQueue {
      * @return the queues of futures and messages that were in this queue
      */
     QueueDrain drain() {
-        lock.lock();
-        try {
-            final LinkedList<CompletableFuture<Message>> futuresWaitingForMessages = new LinkedList<>(futureQueue);
-            final LinkedList<Message> messagesAvailableForProcessing = new LinkedList<>(messageQueue);
-            futureQueue.clear();
-            messageQueue.clear();
-            return QueueDrain
-                .builder()
-                .futuresWaitingForMessages(futuresWaitingForMessages)
-                .messagesAvailableForProcessing(messagesAvailableForProcessing)
-                .build();
-        } finally {
-            lock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

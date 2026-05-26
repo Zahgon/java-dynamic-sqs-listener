@@ -19,23 +19,17 @@ import software.amazon.awssdk.services.sqs.SqsAsyncClient;
 public class ConsumerApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(ConsumerApplication.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Bean
     public SqsAsyncClient sqsAsyncClient() {
-        return new LocalSqsAsyncClientImpl(
-            SqsQueuesConfig
-                .builder()
-                .sqsServerUrl("http://localhost:9324")
-                .queue(SqsQueuesConfig.QueueConfig.builder().queueName("test").deadLetterQueueName("test-dlq").maxReceiveCount(3).build())
-                .build()
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unused")
     @QueueListener(value = "test", identifier = "message-listener")
     public void listen(@SpringCloudSchemaRegistryPayload Sensor payload) {
-        log.info("Payload: {}", payload);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

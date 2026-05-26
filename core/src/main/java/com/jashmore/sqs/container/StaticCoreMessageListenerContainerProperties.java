@@ -11,49 +11,54 @@ import lombok.Value;
 public class StaticCoreMessageListenerContainerProperties implements CoreMessageListenerContainerProperties {
 
     Boolean shouldProcessAnyExtraRetrievedMessagesOnShutdown;
+
     Boolean shouldInterruptThreadsProcessingMessagesOnShutdown;
+
     Duration messageProcessingShutdownTimeout;
+
     Duration messageRetrieverShutdownTimeout;
+
     Duration messageResolverShutdownTimeout;
+
     Duration messageBrokerShutdownTimeout;
 
     @Nullable
     @Override
     public Boolean shouldInterruptThreadsProcessingMessagesOnShutdown() {
-        return shouldInterruptThreadsProcessingMessagesOnShutdown;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public Boolean shouldProcessAnyExtraRetrievedMessagesOnShutdown() {
-        return shouldProcessAnyExtraRetrievedMessagesOnShutdown;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @PositiveOrZero
     @Override
     public Duration getMessageBrokerShutdownTimeout() {
-        return messageBrokerShutdownTimeout;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @PositiveOrZero
     @Override
     public Duration getMessageProcessingShutdownTimeout() {
-        return messageProcessingShutdownTimeout;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @PositiveOrZero
     @Override
     public Duration getMessageRetrieverShutdownTimeout() {
-        return messageRetrieverShutdownTimeout;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @PositiveOrZero
     @Override
     public Duration getMessageResolverShutdownTimeout() {
-        return messageResolverShutdownTimeout;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

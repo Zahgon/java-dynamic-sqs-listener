@@ -21,6 +21,7 @@ import software.amazon.awssdk.services.sqs.model.SendMessageBatchRequestEntry;
 public class ScheduledMessageProducer {
 
     private final SqsAsyncClient sqsAsyncClient;
+
     private final AtomicInteger count = new AtomicInteger();
 
     /**
@@ -30,28 +31,17 @@ public class ScheduledMessageProducer {
      */
     @Scheduled(initialDelay = 1000, fixedDelay = 1000)
     public void addMessages() throws Exception {
-        log.info("Putting 10 messages onto each queue");
-        final int currentValue = count.incrementAndGet();
-
-        sendMessagesToQueue("test", currentValue);
-        sendMessagesToQueue("anotherTest", currentValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void sendMessagesToQueue(final String queueName, final int currentValue) throws ExecutionException, InterruptedException {
         final String queueUrl = sqsAsyncClient.getQueueUrl(request -> request.queueName(queueName)).get().queueUrl();
-
         final SendMessageBatchRequest.Builder batchRequestBuilder = SendMessageBatchRequest.builder().queueUrl(queueUrl);
-        batchRequestBuilder.entries(
-            IntStream
-                .range(0, 10)
-                .mapToObj(i -> {
-                    final String messageId = "" + currentValue + "-" + i;
-                    final String messageContent = "Message, loop: " + currentValue + " id: " + i;
-                    return SendMessageBatchRequestEntry.builder().id(messageId).messageBody(messageContent).build();
-                })
-                .collect(Collectors.toSet())
-        );
-
+        batchRequestBuilder.entries(IntStream.range(0, 10).mapToObj(i -> {
+            final String messageId = "" + currentValue + "-" + i;
+            final String messageContent = "Message, loop: " + currentValue + " id: " + i;
+            return SendMessageBatchRequestEntry.builder().id(messageId).messageBody(messageContent).build();
+        }).collect(Collectors.toSet()));
         sqsAsyncClient.sendMessageBatch(batchRequestBuilder.build());
     }
 }

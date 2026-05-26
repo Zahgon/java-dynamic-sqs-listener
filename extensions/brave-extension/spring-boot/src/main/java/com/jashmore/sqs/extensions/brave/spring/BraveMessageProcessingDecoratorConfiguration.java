@@ -14,6 +14,6 @@ public class BraveMessageProcessingDecoratorConfiguration {
     @Bean
     @ConditionalOnMissingBean
     public BraveMessageProcessingDecorator braveMessageProcessorDecorator(final Tracing tracing) {
-        return new BraveMessageProcessingDecorator(tracing);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

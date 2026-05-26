@@ -23,42 +23,7 @@ public class StringUtils {
      */
     @SuppressWarnings("checkstyle:LocalVariableName")
     public String toLowerHyphenCase(final String identifier) {
-        final StringBuilder stringBuilder = new StringBuilder();
-
-        char[] characters = identifier.toCharArray();
-        boolean previousCharacterIsSeparator = false;
-        boolean previousCharacterIsUpperCase = false;
-        for (int i = 0; i < characters.length; ++i) {
-            char c = characters[i];
-            if (Character.isLetter(c)) {
-                if (Character.isUpperCase(c)) {
-                    if (i > 0 && !previousCharacterIsSeparator && !previousCharacterIsUpperCase) {
-                        stringBuilder.append('-');
-                    }
-                    if (previousCharacterIsUpperCase && i + 1 < characters.length && Character.isLowerCase(characters[i + 1])) {
-                        stringBuilder.append('-');
-                    }
-                    stringBuilder.append(Character.toLowerCase(c));
-                    previousCharacterIsUpperCase = true;
-                } else {
-                    stringBuilder.append(c);
-                    previousCharacterIsUpperCase = false;
-                }
-                previousCharacterIsSeparator = false;
-            } else if (Character.isDigit(c)) {
-                stringBuilder.append(c);
-                previousCharacterIsSeparator = false;
-                previousCharacterIsUpperCase = false;
-            } else {
-                if (!previousCharacterIsSeparator) {
-                    stringBuilder.append('-');
-                }
-                previousCharacterIsSeparator = true;
-                previousCharacterIsUpperCase = false;
-            }
-        }
-
-        return stringBuilder.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -68,6 +33,6 @@ public class StringUtils {
      * @return whether it has content
      */
     public boolean hasText(@Nullable final String text) {
-        return text != null && !text.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

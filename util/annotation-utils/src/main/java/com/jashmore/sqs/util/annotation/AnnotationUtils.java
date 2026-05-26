@@ -70,14 +70,8 @@ public class AnnotationUtils {
      * @return the found annotation in an {@link Optional} otherwise an {@link Optional#empty()} is returned
      */
     @Nonnull
-    public <A extends Annotation> Optional<A> findMethodAnnotation(
-        @Nonnull final Method methodToProcess,
-        @Nonnull final Class<A> annotationClass
-    ) {
-        Preconditions.checkNotNull(methodToProcess, "methodToProcess should not be null");
-        Preconditions.checkNotNull(annotationClass, "annotationClass should not be null");
-
-        return findForEachChainedMethodStack(methodToProcess, method -> Optional.ofNullable(method.getAnnotation(annotationClass)));
+    public <A extends Annotation> Optional<A> findMethodAnnotation(@Nonnull final Method methodToProcess, @Nonnull final Class<A> annotationClass) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -90,15 +84,8 @@ public class AnnotationUtils {
      * @return the found annotation in an {@link Optional} otherwise an {@link Optional#empty()} is returned
      */
     @Nonnull
-    public <A extends Annotation> Optional<A> findParameterAnnotation(
-        @Nonnull final MethodParameter methodParameterToProcess,
-        @Nonnull final Class<A> annotationClass
-    ) {
-        return findForEachChainedMethodStack(
-            methodParameterToProcess.getMethod(),
-            method ->
-                Optional.ofNullable(method.getParameters()[methodParameterToProcess.getParameterIndex()].getAnnotation(annotationClass))
-        );
+    public <A extends Annotation> Optional<A> findParameterAnnotation(@Nonnull final MethodParameter methodParameterToProcess, @Nonnull final Class<A> annotationClass) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -112,21 +99,16 @@ public class AnnotationUtils {
      */
     private <T> Optional<T> findForEachChainedMethodStack(final Method method, final Function<Method, Optional<T>> methodVisitor) {
         final Optional<T> matchedValue = methodVisitor.apply(method);
-
         if (matchedValue.isPresent()) {
             return matchedValue;
         }
-
         final Class<?> methodClass = method.getDeclaringClass();
-
         final Class<?> superClass = methodClass.getSuperclass();
         if (superClass == Object.class || superClass == null) {
             return Optional.empty();
         }
-
         try {
             final Method superClassMethod = superClass.getMethod(method.getName(), method.getParameterTypes());
-
             return findForEachChainedMethodStack(superClassMethod, methodVisitor);
         } catch (final NoSuchMethodException noSuchMethodException) {
             return Optional.empty();

@@ -72,252 +72,229 @@ public class XrayWrappedSqsAsyncClient implements SqsAsyncClient {
     private static final String DEFAULT_SEGMENT_NAME = "message-listener";
 
     private final SqsAsyncClient delegate;
+
     private final AWSXRayRecorder recorder;
+
     private final ClientSegmentNamingStrategy segmentNamingStrategy;
+
     private final ClientSegmentMutator segmentMutator;
 
     public XrayWrappedSqsAsyncClient(final Options options) {
         Preconditions.checkNotNull(options.delegate, "delegate must not be null");
-
         this.delegate = options.delegate;
         this.recorder = (options.recorder != null) ? options.recorder : AWSXRay.getGlobalRecorder();
-        this.segmentNamingStrategy =
-            (options.segmentNamingStrategy != null)
-                ? options.segmentNamingStrategy
-                : new StaticClientSegmentNamingStrategy(DEFAULT_SEGMENT_NAME);
+        this.segmentNamingStrategy = (options.segmentNamingStrategy != null) ? options.segmentNamingStrategy : new StaticClientSegmentNamingStrategy(DEFAULT_SEGMENT_NAME);
         this.segmentMutator = options.segmentMutator;
     }
 
     @Override
     public String serviceName() {
-        return delegate.serviceName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<AddPermissionResponse> addPermission(final AddPermissionRequest addPermissionRequest) {
-        return wrapWithXray(delegate::addPermission, addPermissionRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<AddPermissionResponse> addPermission(final Consumer<AddPermissionRequest.Builder> addPermissionRequest) {
-        return wrapWithXray(delegate::addPermission, addPermissionRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<ChangeMessageVisibilityResponse> changeMessageVisibility(
-        final ChangeMessageVisibilityRequest changeMessageVisibilityRequest
-    ) {
-        return wrapWithXray(delegate::changeMessageVisibility, changeMessageVisibilityRequest);
+    public CompletableFuture<ChangeMessageVisibilityResponse> changeMessageVisibility(final ChangeMessageVisibilityRequest changeMessageVisibilityRequest) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<ChangeMessageVisibilityResponse> changeMessageVisibility(
-        final Consumer<ChangeMessageVisibilityRequest.Builder> changeMessageVisibilityRequest
-    ) {
-        return wrapWithXray(delegate::changeMessageVisibility, changeMessageVisibilityRequest);
+    public CompletableFuture<ChangeMessageVisibilityResponse> changeMessageVisibility(final Consumer<ChangeMessageVisibilityRequest.Builder> changeMessageVisibilityRequest) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<ChangeMessageVisibilityBatchResponse> changeMessageVisibilityBatch(
-        final ChangeMessageVisibilityBatchRequest changeMessageVisibilityBatchRequest
-    ) {
-        return wrapWithXray(delegate::changeMessageVisibilityBatch, changeMessageVisibilityBatchRequest);
+    public CompletableFuture<ChangeMessageVisibilityBatchResponse> changeMessageVisibilityBatch(final ChangeMessageVisibilityBatchRequest changeMessageVisibilityBatchRequest) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<ChangeMessageVisibilityBatchResponse> changeMessageVisibilityBatch(
-        final Consumer<ChangeMessageVisibilityBatchRequest.Builder> changeMessageVisibilityBatchRequest
-    ) {
-        return wrapWithXray(delegate::changeMessageVisibilityBatch, changeMessageVisibilityBatchRequest);
+    public CompletableFuture<ChangeMessageVisibilityBatchResponse> changeMessageVisibilityBatch(final Consumer<ChangeMessageVisibilityBatchRequest.Builder> changeMessageVisibilityBatchRequest) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<CreateQueueResponse> createQueue(final CreateQueueRequest createQueueRequest) {
-        return wrapWithXray(delegate::createQueue, createQueueRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<CreateQueueResponse> createQueue(final Consumer<CreateQueueRequest.Builder> createQueueRequest) {
-        return wrapWithXray(delegate::createQueue, createQueueRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<DeleteMessageResponse> deleteMessage(final DeleteMessageRequest deleteMessageRequest) {
-        return wrapWithXray(delegate::deleteMessage, deleteMessageRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<DeleteMessageResponse> deleteMessage(final Consumer<DeleteMessageRequest.Builder> deleteMessageRequest) {
-        return wrapWithXray(delegate::deleteMessage, deleteMessageRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<DeleteMessageBatchResponse> deleteMessageBatch(final DeleteMessageBatchRequest deleteMessageBatchRequest) {
-        return wrapWithXray(delegate::deleteMessageBatch, deleteMessageBatchRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<DeleteMessageBatchResponse> deleteMessageBatch(
-        final Consumer<DeleteMessageBatchRequest.Builder> deleteMessageBatchRequest
-    ) {
-        return wrapWithXray(delegate::deleteMessageBatch, deleteMessageBatchRequest);
+    public CompletableFuture<DeleteMessageBatchResponse> deleteMessageBatch(final Consumer<DeleteMessageBatchRequest.Builder> deleteMessageBatchRequest) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<DeleteQueueResponse> deleteQueue(final DeleteQueueRequest deleteQueueRequest) {
-        return wrapWithXray(delegate::deleteQueue, deleteQueueRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<DeleteQueueResponse> deleteQueue(final Consumer<DeleteQueueRequest.Builder> deleteQueueRequest) {
-        return wrapWithXray(delegate::deleteQueue, deleteQueueRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<GetQueueAttributesResponse> getQueueAttributes(final GetQueueAttributesRequest getQueueAttributesRequest) {
-        return wrapWithXray(delegate::getQueueAttributes, getQueueAttributesRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<GetQueueAttributesResponse> getQueueAttributes(
-        final Consumer<GetQueueAttributesRequest.Builder> getQueueAttributesRequest
-    ) {
-        return wrapWithXray(delegate::getQueueAttributes, getQueueAttributesRequest);
+    public CompletableFuture<GetQueueAttributesResponse> getQueueAttributes(final Consumer<GetQueueAttributesRequest.Builder> getQueueAttributesRequest) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<GetQueueUrlResponse> getQueueUrl(GetQueueUrlRequest getQueueUrlRequest) {
-        return wrapWithXray(delegate::getQueueUrl, getQueueUrlRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<GetQueueUrlResponse> getQueueUrl(final Consumer<GetQueueUrlRequest.Builder> getQueueUrlRequest) {
-        return wrapWithXray(delegate::getQueueUrl, getQueueUrlRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<ListDeadLetterSourceQueuesResponse> listDeadLetterSourceQueues(
-        final ListDeadLetterSourceQueuesRequest listDeadLetterSourceQueuesRequest
-    ) {
-        return wrapWithXray(delegate::listDeadLetterSourceQueues, listDeadLetterSourceQueuesRequest);
+    public CompletableFuture<ListDeadLetterSourceQueuesResponse> listDeadLetterSourceQueues(final ListDeadLetterSourceQueuesRequest listDeadLetterSourceQueuesRequest) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<ListDeadLetterSourceQueuesResponse> listDeadLetterSourceQueues(
-        final Consumer<ListDeadLetterSourceQueuesRequest.Builder> listDeadLetterSourceQueuesRequest
-    ) {
-        return wrapWithXray(delegate::listDeadLetterSourceQueues, listDeadLetterSourceQueuesRequest);
+    public CompletableFuture<ListDeadLetterSourceQueuesResponse> listDeadLetterSourceQueues(final Consumer<ListDeadLetterSourceQueuesRequest.Builder> listDeadLetterSourceQueuesRequest) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<ListQueueTagsResponse> listQueueTags(final ListQueueTagsRequest listQueueTagsRequest) {
-        return wrapWithXray(delegate::listQueueTags, listQueueTagsRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<ListQueueTagsResponse> listQueueTags(final Consumer<ListQueueTagsRequest.Builder> listQueueTagsRequest) {
-        return wrapWithXray(delegate::listQueueTags, listQueueTagsRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<ListQueuesResponse> listQueues(final ListQueuesRequest listQueuesRequest) {
-        return wrapWithXray(delegate::listQueues, listQueuesRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<ListQueuesResponse> listQueues(final Consumer<ListQueuesRequest.Builder> listQueuesRequest) {
-        return wrapWithXray(delegate::listQueues, listQueuesRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<ListQueuesResponse> listQueues() {
-        return wrapWithXray(delegate::listQueues);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<PurgeQueueResponse> purgeQueue(final PurgeQueueRequest purgeQueueRequest) {
-        return wrapWithXray(delegate::purgeQueue, purgeQueueRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<PurgeQueueResponse> purgeQueue(final Consumer<PurgeQueueRequest.Builder> purgeQueueRequest) {
-        return wrapWithXray(delegate::purgeQueue, purgeQueueRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<ReceiveMessageResponse> receiveMessage(final ReceiveMessageRequest receiveMessageRequest) {
-        return wrapWithXray(delegate::receiveMessage, receiveMessageRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<ReceiveMessageResponse> receiveMessage(final Consumer<ReceiveMessageRequest.Builder> receiveMessageRequest) {
-        return wrapWithXray(delegate::receiveMessage, receiveMessageRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<RemovePermissionResponse> removePermission(final RemovePermissionRequest removePermissionRequest) {
-        return wrapWithXray(delegate::removePermission, removePermissionRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<RemovePermissionResponse> removePermission(
-        final Consumer<RemovePermissionRequest.Builder> removePermissionRequest
-    ) {
-        return wrapWithXray(delegate::removePermission, removePermissionRequest);
+    public CompletableFuture<RemovePermissionResponse> removePermission(final Consumer<RemovePermissionRequest.Builder> removePermissionRequest) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SendMessageResponse> sendMessage(final SendMessageRequest sendMessageRequest) {
-        return wrapWithXray(delegate::sendMessage, sendMessageRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SendMessageResponse> sendMessage(final Consumer<SendMessageRequest.Builder> sendMessageRequest) {
-        return wrapWithXray(delegate::sendMessage, sendMessageRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SendMessageBatchResponse> sendMessageBatch(final SendMessageBatchRequest sendMessageBatchRequest) {
-        return wrapWithXray(delegate::sendMessageBatch, sendMessageBatchRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<SendMessageBatchResponse> sendMessageBatch(
-        final Consumer<SendMessageBatchRequest.Builder> sendMessageBatchRequest
-    ) {
-        return wrapWithXray(delegate::sendMessageBatch, sendMessageBatchRequest);
+    public CompletableFuture<SendMessageBatchResponse> sendMessageBatch(final Consumer<SendMessageBatchRequest.Builder> sendMessageBatchRequest) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SetQueueAttributesResponse> setQueueAttributes(final SetQueueAttributesRequest setQueueAttributesRequest) {
-        return wrapWithXray(delegate::setQueueAttributes, setQueueAttributesRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<SetQueueAttributesResponse> setQueueAttributes(
-        final Consumer<SetQueueAttributesRequest.Builder> setQueueAttributesRequest
-    ) {
-        return wrapWithXray(delegate::setQueueAttributes, setQueueAttributesRequest);
+    public CompletableFuture<SetQueueAttributesResponse> setQueueAttributes(final Consumer<SetQueueAttributesRequest.Builder> setQueueAttributesRequest) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<TagQueueResponse> tagQueue(final TagQueueRequest tagQueueRequest) {
-        return wrapWithXray(delegate::tagQueue, tagQueueRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<TagQueueResponse> tagQueue(final Consumer<TagQueueRequest.Builder> tagQueueRequest) {
-        return wrapWithXray(delegate::tagQueue, tagQueueRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<UntagQueueResponse> untagQueue(final UntagQueueRequest untagQueueRequest) {
-        return wrapWithXray(delegate::untagQueue, untagQueueRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<UntagQueueResponse> untagQueue(final Consumer<UntagQueueRequest.Builder> untagQueueRequest) {
-        return wrapWithXray(delegate::untagQueue, untagQueueRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -357,7 +334,7 @@ public class XrayWrappedSqsAsyncClient implements SqsAsyncClient {
 
     @Override
     public void close() {
-        delegate.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Value
@@ -368,18 +345,21 @@ public class XrayWrappedSqsAsyncClient implements SqsAsyncClient {
          * Delegate client that will make the underlying calls to the SQS queues.
          */
         SqsAsyncClient delegate;
+
         /**
          * The Xray recorder that will be used to start the segments and subsegments for the message listeners.
          *
          * <p>If this is not set, the {@link AWSXRay#getGlobalRecorder()} will be used.
          */
         AWSXRayRecorder recorder;
+
         /**
          * Strategy for naming the Segment that will be started when processing a message.
          *
          * <p>If this is not set, all segments will have the name {@link #DEFAULT_SEGMENT_NAME}.
          */
         ClientSegmentNamingStrategy segmentNamingStrategy;
+
         /**
          * Optional mutator that can be used to add custom configuration for the segment started.
          */

@@ -21,39 +21,15 @@ public class PrefetchingAnnotationMessageListenerContainerFactory implements Mes
 
     private final AnnotationMessageListenerContainerFactory<PrefetchingQueueListener> delegate;
 
-    public PrefetchingAnnotationMessageListenerContainerFactory(
-        final ArgumentResolverService argumentResolverService,
-        final SqsAsyncClientProvider sqsAsyncClientProvider,
-        final QueueResolver queueResolver,
-        final PrefetchingQueueListenerParser annotationParser,
-        final DecoratingMessageProcessorFactory decoratingMessageProcessorFactory
-    ) {
-        this.delegate =
-            new AnnotationMessageListenerContainerFactory<>(
-                PrefetchingQueueListener.class,
-                PrefetchingQueueListener::identifier,
-                PrefetchingQueueListener::sqsClient,
-                PrefetchingQueueListener::value,
-                queueResolver,
-                sqsAsyncClientProvider,
-                decoratingMessageProcessorFactory,
-                argumentResolverService,
-                details -> {
-                    final PrefetchingMessageListenerContainerProperties properties = annotationParser.parse(details.annotation);
-                    return new PrefetchingMessageListenerContainer(
-                        details.identifier,
-                        details.queueProperties,
-                        details.sqsAsyncClient,
-                        details.messageProcessorSupplier,
-                        properties
-                    );
-                }
-            );
+    public PrefetchingAnnotationMessageListenerContainerFactory(final ArgumentResolverService argumentResolverService, final SqsAsyncClientProvider sqsAsyncClientProvider, final QueueResolver queueResolver, final PrefetchingQueueListenerParser annotationParser, final DecoratingMessageProcessorFactory decoratingMessageProcessorFactory) {
+        this.delegate = new AnnotationMessageListenerContainerFactory<>(PrefetchingQueueListener.class, PrefetchingQueueListener::identifier, PrefetchingQueueListener::sqsClient, PrefetchingQueueListener::value, queueResolver, sqsAsyncClientProvider, decoratingMessageProcessorFactory, argumentResolverService, details -> {
+            final PrefetchingMessageListenerContainerProperties properties = annotationParser.parse(details.annotation);
+            return new PrefetchingMessageListenerContainer(details.identifier, details.queueProperties, details.sqsAsyncClient, details.messageProcessorSupplier, properties);
+        });
     }
 
     @Override
-    public Optional<MessageListenerContainer> buildContainer(Object bean, Method method)
-        throws MessageListenerContainerInitialisationException {
-        return this.delegate.buildContainer(bean, method);
+    public Optional<MessageListenerContainer> buildContainer(Object bean, Method method) throws MessageListenerContainerInitialisationException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

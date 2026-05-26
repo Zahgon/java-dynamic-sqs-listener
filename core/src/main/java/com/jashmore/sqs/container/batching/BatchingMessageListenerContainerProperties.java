@@ -13,6 +13,7 @@ import org.immutables.value.Value;
 
 @Value.Immutable
 public interface BatchingMessageListenerContainerProperties {
+
     /**
      * The number of threads that will be processing messages.
      *
@@ -97,7 +98,7 @@ public interface BatchingMessageListenerContainerProperties {
      */
     @Value.Default
     default boolean processAnyExtraRetrievedMessagesOnShutdown() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -108,6 +109,6 @@ public interface BatchingMessageListenerContainerProperties {
      */
     @Value.Default
     default boolean interruptThreadsProcessingMessagesOnShutdown() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

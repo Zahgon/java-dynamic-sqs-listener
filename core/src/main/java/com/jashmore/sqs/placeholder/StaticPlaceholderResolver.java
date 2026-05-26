@@ -17,26 +17,15 @@ public class StaticPlaceholderResolver implements PlaceholderResolver {
     }
 
     public StaticPlaceholderResolver withMapping(final String from, final String to) {
-        placeholderMap.put(from, to);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void reset() {
-        this.placeholderMap.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String resolvePlaceholders(@Nonnull final String text) {
-        String previousText = text;
-        String mutatedText = null;
-        while (!previousText.equals(mutatedText)) {
-            mutatedText = mutatedText == null ? text : mutatedText;
-            previousText = mutatedText;
-
-            for (Map.Entry<String, String> entry : placeholderMap.entrySet()) {
-                mutatedText = mutatedText.replace(entry.getKey(), entry.getValue());
-            }
-        }
-        return mutatedText;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

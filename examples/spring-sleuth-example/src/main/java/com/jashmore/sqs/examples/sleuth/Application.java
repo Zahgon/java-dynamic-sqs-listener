@@ -22,18 +22,10 @@ public class Application {
      */
     @Bean
     public SqsAsyncClient sqsAsyncClient(Tracing tracing) {
-        return new ElasticMqSqsAsyncClient(
-            "test",
-            sqsAsyncClientBuilder ->
-                sqsAsyncClientBuilder.overrideConfiguration(overrideConfigurationBuilder ->
-                    overrideConfigurationBuilder
-                        .addExecutionInterceptor(new SendMessageTracingExecutionInterceptor(tracing))
-                        .addExecutionInterceptor(new SendMessageBatchTracingExecutionInterceptor(tracing))
-                )
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void main(String[] args) {
-        SpringApplication.run(Application.class, args);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

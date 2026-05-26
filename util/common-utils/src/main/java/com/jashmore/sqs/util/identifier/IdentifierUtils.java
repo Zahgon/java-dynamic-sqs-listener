@@ -17,10 +17,6 @@ public class IdentifierUtils {
      * @return an identifier for this class' method
      */
     public String buildIdentifierForMethod(@Nullable final String identifier, final Class<?> clazz, final Method method) {
-        if (!StringUtils.hasText(identifier.trim())) {
-            return StringUtils.toLowerHyphenCase(clazz.getSimpleName() + "-" + method.getName());
-        } else {
-            return identifier.trim();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

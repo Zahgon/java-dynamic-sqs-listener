@@ -33,10 +33,10 @@ import org.springframework.context.SmartLifecycle;
  */
 @Slf4j
 @ThreadSafe
-public class SpringMessageListenerContainerCoordinator
-    implements MessageListenerContainerCoordinator, ApplicationContextAware, SmartLifecycle {
+public class SpringMessageListenerContainerCoordinator implements MessageListenerContainerCoordinator, ApplicationContextAware, SmartLifecycle {
 
     private final SpringMessageListenerContainerCoordinatorProperties properties;
+
     /**
      * These {@link MessageListenerContainerFactory}s should be injected by the spring application and therefore to add more wrappers into the
      * system a corresponding bean with this interface must be included in the application.
@@ -60,10 +60,7 @@ public class SpringMessageListenerContainerCoordinator
      */
     private final AtomicBoolean isRunning = new AtomicBoolean(false);
 
-    public SpringMessageListenerContainerCoordinator(
-        final SpringMessageListenerContainerCoordinatorProperties properties,
-        final List<MessageListenerContainerFactory> messageListenerContainerFactories
-    ) {
+    public SpringMessageListenerContainerCoordinator(final SpringMessageListenerContainerCoordinatorProperties properties, final List<MessageListenerContainerFactory> messageListenerContainerFactories) {
         this.properties = properties;
         this.messageListenerContainerFactories = messageListenerContainerFactories;
         this.containersLazilyLoadedCache = null;
@@ -71,34 +68,32 @@ public class SpringMessageListenerContainerCoordinator
 
     @Override
     public void setApplicationContext(@Nonnull final ApplicationContext applicationContext) throws BeansException {
-        synchronized (this) {
-            this.applicationContext = applicationContext;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<MessageListenerContainer> getContainers() {
-        return Collections.unmodifiableSet((new HashSet<>(getContainerMap().values())));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void startAllContainers() {
-        runForAllContainers(MessageListenerContainer::start);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void startContainer(final String queueIdentifier) {
-        runForContainer(queueIdentifier, MessageListenerContainer::start);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void stopAllContainers() {
-        runForAllContainers(MessageListenerContainer::stop);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void stopContainer(final String queueIdentifier) {
-        runForContainer(queueIdentifier, MessageListenerContainer::stop);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -107,11 +102,7 @@ public class SpringMessageListenerContainerCoordinator
      * @param containerConsumer the consumer to call
      */
     private void runForAllContainers(final Consumer<MessageListenerContainer> containerConsumer) {
-        final CompletableFuture<?>[] allTaskCompletableFutures = getContainers()
-            .stream()
-            .map(container -> CompletableFuture.runAsync(() -> containerConsumer.accept(container)))
-            .toArray(CompletableFuture[]::new);
-
+        final CompletableFuture<?>[] allTaskCompletableFutures = getContainers().stream().map(container -> CompletableFuture.runAsync(() -> containerConsumer.accept(container))).toArray(CompletableFuture[]::new);
         try {
             CompletableFuture.allOf(allTaskCompletableFutures).get();
         } catch (InterruptedException interruptedException) {
@@ -129,50 +120,38 @@ public class SpringMessageListenerContainerCoordinator
      * @param containerConsumer   the container consumer to run
      */
     private void runForContainer(final String containerIdentifier, final Consumer<MessageListenerContainer> containerConsumer) {
-        final MessageListenerContainer container = Optional
-            .ofNullable(getContainerMap().get(containerIdentifier))
-            .orElseThrow(() -> new IllegalArgumentException("No container with the provided identifier"));
-
+        final MessageListenerContainer container = Optional.ofNullable(getContainerMap().get(containerIdentifier)).orElseThrow(() -> new IllegalArgumentException("No container with the provided identifier"));
         containerConsumer.accept(container);
     }
 
     @Override
     public boolean isAutoStartup() {
-        return properties.isAutoStartContainersEnabled();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void start() {
-        log.info("Starting MessageListenerContainerCoordinator");
-
-        startAllContainers();
-
-        isRunning.set(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void stop() {
-        log.info("Stopping MessageListenerContainerCoordinator");
-
-        stopAllContainers();
-
-        isRunning.set(false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void stop(@Nonnull final Runnable callback) {
-        stop();
-        callback.run();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized boolean isRunning() {
-        return isRunning.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized int getPhase() {
-        return Integer.MAX_VALUE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -194,44 +173,32 @@ public class SpringMessageListenerContainerCoordinator
                 return localContainer;
             }
         }
-
         return localContainer;
     }
 
     /**
      * Initialise all of the containers for this application by finding all bean methods that need to be wrapped.
      */
-    private static Map<String, MessageListenerContainer> calculateMessageListenerContainers(
-        @Nonnull final List<MessageListenerContainerFactory> messageListenerContainerFactories,
-        @Nonnull final ApplicationContext applicationContext
-    ) {
+    private static Map<String, MessageListenerContainer> calculateMessageListenerContainers(@Nonnull final List<MessageListenerContainerFactory> messageListenerContainerFactories, @Nonnull final ApplicationContext applicationContext) {
         if (messageListenerContainerFactories.isEmpty()) {
             return Collections.emptyMap();
         }
-
         log.debug("Starting all MessageListenerContainers");
         final Map<String, MessageListenerContainer> messageContainers = new HashMap<>();
-
         for (final String beanName : applicationContext.getBeanDefinitionNames()) {
             final Object bean = applicationContext.getBean(beanName);
             for (final Method method : bean.getClass().getMethods()) {
                 for (final MessageListenerContainerFactory annotationProcessor : messageListenerContainerFactories) {
-                    annotationProcessor
-                        .buildContainer(bean, method)
-                        .ifPresent(messageListenerContainer -> {
-                            if (messageContainers.containsKey(messageListenerContainer.getIdentifier())) {
-                                throw new IllegalStateException(
-                                    "Created two MessageListenerContainers with the same identifier: " +
-                                    messageListenerContainer.getIdentifier()
-                                );
-                            }
-                            log.debug("Created MessageListenerContainer with id: {}", messageListenerContainer.getIdentifier());
-                            messageContainers.put(messageListenerContainer.getIdentifier(), messageListenerContainer);
-                        });
+                    annotationProcessor.buildContainer(bean, method).ifPresent(messageListenerContainer -> {
+                        if (messageContainers.containsKey(messageListenerContainer.getIdentifier())) {
+                            throw new IllegalStateException("Created two MessageListenerContainers with the same identifier: " + messageListenerContainer.getIdentifier());
+                        }
+                        log.debug("Created MessageListenerContainer with id: {}", messageListenerContainer.getIdentifier());
+                        messageContainers.put(messageListenerContainer.getIdentifier(), messageListenerContainer);
+                    });
                 }
             }
         }
-
         return Collections.unmodifiableMap(messageContainers);
     }
 }

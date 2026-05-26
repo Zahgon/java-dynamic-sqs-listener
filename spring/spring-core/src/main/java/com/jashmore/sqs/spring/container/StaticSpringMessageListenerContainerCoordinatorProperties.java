@@ -14,6 +14,6 @@ public class StaticSpringMessageListenerContainerCoordinatorProperties implement
 
     @Override
     public boolean isAutoStartContainersEnabled() {
-        return isAutoStartContainersEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

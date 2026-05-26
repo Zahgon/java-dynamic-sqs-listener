@@ -20,40 +20,15 @@ import software.amazon.awssdk.services.sqs.SqsAsyncClient;
 public class DecoratingMessageProcessorFactory {
 
     private final List<MessageProcessingDecorator> globalDecorators;
+
     private final List<MessageProcessingDecoratorFactory<? extends MessageProcessingDecorator>> decoratorFactories;
 
-    public DecoratingMessageProcessorFactory(
-        final List<MessageProcessingDecorator> globalDecorators,
-        final List<MessageProcessingDecoratorFactory<? extends MessageProcessingDecorator>> decoratorFactories
-    ) {
+    public DecoratingMessageProcessorFactory(final List<MessageProcessingDecorator> globalDecorators, final List<MessageProcessingDecoratorFactory<? extends MessageProcessingDecorator>> decoratorFactories) {
         this.globalDecorators = globalDecorators;
         this.decoratorFactories = decoratorFactories;
     }
 
-    public MessageProcessor decorateMessageProcessor(
-        final SqsAsyncClient sqsAsyncClient,
-        final String identifier,
-        final QueueProperties queueProperties,
-        final Object bean,
-        final Method method,
-        final MessageProcessor delegate
-    ) {
-        final List<MessageProcessingDecorator> methodProcessingDecorators = decoratorFactories
-            .stream()
-            .map(decoratorFactory -> decoratorFactory.buildDecorator(sqsAsyncClient, queueProperties, identifier, bean, method))
-            .filter(Optional::isPresent)
-            .map(Optional::get)
-            .collect(Collectors.toList());
-
-        if (globalDecorators.isEmpty() && methodProcessingDecorators.isEmpty()) {
-            return delegate;
-        }
-
-        return new DecoratingMessageProcessor(
-            identifier,
-            queueProperties,
-            CollectionUtils.immutableListFrom(globalDecorators, methodProcessingDecorators),
-            delegate
-        );
+    public MessageProcessor decorateMessageProcessor(final SqsAsyncClient sqsAsyncClient, final String identifier, final QueueProperties queueProperties, final Object bean, final Method method, final MessageProcessor delegate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

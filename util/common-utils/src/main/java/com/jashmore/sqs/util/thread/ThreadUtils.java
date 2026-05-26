@@ -19,7 +19,7 @@ public class ThreadUtils {
      * @return the generated thread factory
      */
     public ThreadFactory multiNamedThreadFactory(final String threadNamePrefix) {
-        return new NamedThreadFactory(threadCount -> threadNamePrefix + "-" + threadCount);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -29,13 +29,15 @@ public class ThreadUtils {
      * @return the generated thread factory
      */
     public ThreadFactory singleNamedThreadFactory(final String threadName) {
-        return new NamedThreadFactory(threadCount -> threadName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private class NamedThreadFactory implements ThreadFactory {
 
         private final ThreadFactory delegate;
+
         private final AtomicLong threadCount = new AtomicLong(0);
+
         private Function<Long, String> nameGenerator;
 
         public NamedThreadFactory(final Function<Long, String> nameGenerator) {
@@ -45,9 +47,7 @@ public class ThreadUtils {
 
         @Override
         public Thread newThread(@Nonnull final Runnable runnable) {
-            final Thread thread = delegate.newThread(runnable);
-            thread.setName(nameGenerator.apply(threadCount.getAndIncrement()));
-            return thread;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

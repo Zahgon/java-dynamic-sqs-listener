@@ -24,11 +24,12 @@ import software.amazon.awssdk.services.sqs.model.MessageAttributeValue;
  */
 public class BraveMessageProcessingDecorator implements MessageProcessingDecorator {
 
-    private static final BiFunction<MessageProcessingContext, Message, String> DEFAULT_SPAN_NAME_CREATOR = (details, message) ->
-        "sqs-listener-" + details.getListenerIdentifier();
+    private static final BiFunction<MessageProcessingContext, Message, String> DEFAULT_SPAN_NAME_CREATOR = (details, message) -> "sqs-listener-" + details.getListenerIdentifier();
 
     private final Tracer tracer;
+
     private final TraceContext.Extractor<Map<String, MessageAttributeValue>> traceExtractor;
+
     private final BiFunction<MessageProcessingContext, Message, String> spanNameCreator;
 
     public BraveMessageProcessingDecorator(final Tracing tracing) {
@@ -43,38 +44,22 @@ public class BraveMessageProcessingDecorator implements MessageProcessingDecorat
 
     @Override
     public void onPreMessageProcessing(MessageProcessingContext context, Message message) {
-        final TraceContextOrSamplingFlags traceContextOrSamplingFlags = traceExtractor.extract(message.messageAttributes());
-        final Span span = tracer.nextSpan(traceContextOrSamplingFlags);
-        if (span != null && !span.isNoop()) {
-            span.name(spanNameCreator.apply(context, message)).kind(Span.Kind.CONSUMER).start();
-            context.setAttribute(this.getClass().getSimpleName() + ":span", span);
-        }
-        final Tracer.SpanInScope spanInScope = tracer.withSpanInScope(span);
-        context.setAttribute(this.getClass().getSimpleName() + ":span-in-scope", spanInScope);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onMessageProcessingFailure(MessageProcessingContext context, Message message, Throwable throwable) {
-        final Span span = context.getAttribute(this.getClass().getSimpleName() + ":span");
-        if (span != null) {
-            span.error(throwable).finish();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onMessageProcessingSuccess(MessageProcessingContext context, Message message, @Nullable Object object) {
-        final Span span = context.getAttribute(this.getClass().getSimpleName() + ":span");
-        if (span != null) {
-            span.finish();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onMessageProcessingThreadComplete(MessageProcessingContext context, Message message) {
-        final Tracer.SpanInScope spanInScope = context.getAttribute(this.getClass().getSimpleName() + ":span-in-scope");
-        if (spanInScope != null) {
-            spanInScope.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Value

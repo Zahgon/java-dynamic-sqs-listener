@@ -13,6 +13,7 @@ import software.amazon.awssdk.services.sqs.SqsAsyncClient;
 public class DefaultSqsAsyncClientProvider implements SqsAsyncClientProvider {
 
     private final SqsAsyncClient defaultClient;
+
     private final Map<String, SqsAsyncClient> clientMap;
 
     public DefaultSqsAsyncClientProvider(final SqsAsyncClient defaultClient) {
@@ -26,18 +27,17 @@ public class DefaultSqsAsyncClientProvider implements SqsAsyncClientProvider {
 
     public DefaultSqsAsyncClientProvider(final SqsAsyncClient defaultClient, final Map<String, SqsAsyncClient> clientMap) {
         Preconditions.checkNotNull(clientMap, "clientMap should not be null");
-
         this.defaultClient = defaultClient;
         this.clientMap = Collections.unmodifiableMap(new HashMap<>(clientMap));
     }
 
     @Override
     public Optional<SqsAsyncClient> getDefaultClient() {
-        return Optional.ofNullable(defaultClient);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<SqsAsyncClient> getClient(final String clientIdentifier) {
-        return Optional.ofNullable(clientMap.get(clientIdentifier));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

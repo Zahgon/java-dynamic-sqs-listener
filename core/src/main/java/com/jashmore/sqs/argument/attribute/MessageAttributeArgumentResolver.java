@@ -37,49 +37,12 @@ public class MessageAttributeArgumentResolver implements ArgumentResolver<Object
 
     @Override
     public boolean canResolveParameter(final MethodParameter methodParameter) {
-        return AnnotationUtils.findParameterAnnotation(methodParameter, MessageAttribute.class).isPresent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Object resolveArgumentForParameter(
-        final QueueProperties queueProperties,
-        final MethodParameter methodParameter,
-        final Message message
-    ) throws ArgumentResolutionException {
-        final MessageAttribute annotation = AnnotationUtils
-            .findParameterAnnotation(methodParameter, MessageAttribute.class)
-            .orElseThrow(() ->
-                new ArgumentResolutionException("Parameter passed in does not contain the MessageAttribute annotation when it should")
-            );
-
-        final String attributeName = annotation.value();
-
-        final Optional<MessageAttributeValue> optionalMessageAttributeValue = Optional.ofNullable(
-            message.messageAttributes().get(attributeName)
-        );
-
-        if (!optionalMessageAttributeValue.isPresent()) {
-            if (annotation.required()) {
-                throw new ArgumentResolutionException("Required Message Attribute '" + attributeName + "' is missing from message");
-            }
-
-            return null;
-        }
-
-        final MessageAttributeValue messageAttributeValue = optionalMessageAttributeValue.get();
-
-        if (
-            messageAttributeValue.dataType().startsWith(MessageAttributeDataTypes.STRING.getValue()) ||
-            messageAttributeValue.dataType().startsWith(MessageAttributeDataTypes.NUMBER.getValue())
-        ) {
-            return handleStringParameterValue(methodParameter, messageAttributeValue, attributeName);
-        } else if (messageAttributeValue.dataType().startsWith(MessageAttributeDataTypes.BINARY.getValue())) {
-            return handleByteParameterValue(methodParameter, messageAttributeValue);
-        }
-
-        throw new ArgumentResolutionException(
-            "Cannot parse message attribute due to unknown data type '" + messageAttributeValue.dataType() + "'"
-        );
+    public Object resolveArgumentForParameter(final QueueProperties queueProperties, final MethodParameter methodParameter, final Message message) throws ArgumentResolutionException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -90,15 +53,10 @@ public class MessageAttributeArgumentResolver implements ArgumentResolver<Object
      * @param attributeName         the name of the attribute that is being consumed
      * @return the resolved argument from the attribute
      */
-    private Object handleStringParameterValue(
-        final MethodParameter methodParameter,
-        final MessageAttributeValue messageAttributeValue,
-        final String attributeName
-    ) {
+    private Object handleStringParameterValue(final MethodParameter methodParameter, final MessageAttributeValue messageAttributeValue, final String attributeName) {
         if (methodParameter.getParameter().getType().isAssignableFrom(String.class)) {
             return messageAttributeValue.stringValue();
         }
-
         try {
             return objectMapper.readValue(messageAttributeValue.stringValue(), methodParameter.getParameter().getType());
         } catch (final IOException ioException) {
@@ -119,11 +77,9 @@ public class MessageAttributeArgumentResolver implements ArgumentResolver<Object
         if (parameterClass == byte[].class) {
             return byteArray;
         }
-
         if (parameterClass.isAssignableFrom(String.class)) {
             return new String(byteArray, StandardCharsets.UTF_8);
         }
-
         try {
             return objectMapper.readValue(byteArray, parameterClass);
         } catch (final IOException ioException) {

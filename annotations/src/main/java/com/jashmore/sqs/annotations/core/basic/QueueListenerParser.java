@@ -23,67 +23,7 @@ public class QueueListenerParser {
     }
 
     public BatchingMessageListenerContainerProperties parse(QueueListener annotation) {
-        final Supplier<Integer> concurrencySupplier = concurrencySupplier(annotation);
-        final Supplier<Duration> concurrencyPollingRateSupplier = concurrencyPollingRateSupplier(annotation);
-        final Supplier<Integer> batchSizeSupplier = batchSizeSupplier(annotation);
-        final Supplier<Duration> batchingPeriodSupplier = batchingPeriodSupplier(annotation);
-        final Supplier<Duration> errorBackoffTimeSupplier = errorBackoffTimeSupplier(annotation);
-        final Supplier<Duration> messageVisibilityTimeoutSupplier = messageVisibilityTimeoutSupplier(annotation);
-        final Supplier<Boolean> tryAndProcessAnyExtraRetrievedMessagesOnShutdownSupplier =
-            tryAndProcessAnyExtraRetrievedMessagesOnShutdownSupplier(annotation);
-        final Supplier<Boolean> interruptThreadsProcessingMessagesOnShutdownSupplier = interruptThreadsProcessingMessagesOnShutdownSupplier(
-            annotation
-        );
-        return new BatchingMessageListenerContainerProperties() {
-            @PositiveOrZero
-            @Override
-            public int concurrencyLevel() {
-                return concurrencySupplier.get();
-            }
-
-            @Nullable
-            @Override
-            public Duration concurrencyPollingRate() {
-                return concurrencyPollingRateSupplier.get();
-            }
-
-            @Nullable
-            @Override
-            public Duration errorBackoffTime() {
-                return errorBackoffTimeSupplier.get();
-            }
-
-            @Positive
-            @Max(AwsConstants.MAX_NUMBER_OF_MESSAGES_FROM_SQS)
-            @Override
-            public int batchSize() {
-                return batchSizeSupplier.get();
-            }
-
-            @Nullable
-            @Positive
-            @Override
-            public Duration getBatchingPeriod() {
-                return batchingPeriodSupplier.get();
-            }
-
-            @Nullable
-            @Positive
-            @Override
-            public Duration messageVisibilityTimeout() {
-                return messageVisibilityTimeoutSupplier.get();
-            }
-
-            @Override
-            public boolean processAnyExtraRetrievedMessagesOnShutdown() {
-                return tryAndProcessAnyExtraRetrievedMessagesOnShutdownSupplier.get();
-            }
-
-            @Override
-            public boolean interruptThreadsProcessingMessagesOnShutdown() {
-                return interruptThreadsProcessingMessagesOnShutdownSupplier.get();
-            }
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -96,13 +36,7 @@ public class QueueListenerParser {
      * @see BatchingMessageListenerContainerProperties#concurrencyLevel() for more details
      */
     protected Supplier<Integer> concurrencySupplier(final QueueListener annotation) {
-        final int concurrencyLevel;
-        if (!StringUtils.hasText(annotation.concurrencyLevelString())) {
-            concurrencyLevel = annotation.concurrencyLevel();
-        } else {
-            concurrencyLevel = Integer.parseInt(placeholderResolver.resolvePlaceholders(annotation.concurrencyLevelString()));
-        }
-        return () -> concurrencyLevel;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -115,7 +49,7 @@ public class QueueListenerParser {
      * @see BatchingMessageListenerContainerProperties#concurrencyPollingRate() for more details
      */
     protected Supplier<Duration> concurrencyPollingRateSupplier(final QueueListener annotation) {
-        return () -> null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -128,14 +62,7 @@ public class QueueListenerParser {
      * @see BatchingMessageListenerContainerProperties#batchSize() for more details
      */
     protected Supplier<Integer> batchSizeSupplier(final QueueListener annotation) {
-        final int batchSize;
-        if (!StringUtils.hasText(annotation.batchSizeString())) {
-            batchSize = annotation.batchSize();
-        } else {
-            batchSize = Integer.parseInt(placeholderResolver.resolvePlaceholders(annotation.batchSizeString()));
-        }
-
-        return () -> batchSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -148,14 +75,7 @@ public class QueueListenerParser {
      * @see BatchingMessageListenerContainerProperties#getBatchingPeriod() for more details
      */
     protected Supplier<Duration> batchingPeriodSupplier(final QueueListener annotation) {
-        final Duration batchingPeriod;
-        if (!StringUtils.hasText(annotation.batchingPeriodInMsString())) {
-            batchingPeriod = Duration.ofMillis(annotation.batchingPeriodInMs());
-        } else {
-            batchingPeriod =
-                Duration.ofMillis(Integer.parseInt(placeholderResolver.resolvePlaceholders(annotation.batchingPeriodInMsString())));
-        }
-        return () -> batchingPeriod;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -169,7 +89,7 @@ public class QueueListenerParser {
      * @see BatchingMessageListenerContainerProperties#errorBackoffTime() for more details
      */
     protected Supplier<Duration> errorBackoffTimeSupplier(final QueueListener annotation) {
-        return () -> null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -182,22 +102,7 @@ public class QueueListenerParser {
      * @see BatchingMessageListenerContainerProperties#messageVisibilityTimeout() for more details
      */
     protected Supplier<Duration> messageVisibilityTimeoutSupplier(final QueueListener annotation) {
-        final Duration messageVisibilityTimeout;
-        if (!StringUtils.hasText(annotation.messageVisibilityTimeoutInSecondsString())) {
-            final int visibilityTimeout = annotation.messageVisibilityTimeoutInSeconds();
-            if (visibilityTimeout < 0) {
-                messageVisibilityTimeout = null;
-            } else {
-                messageVisibilityTimeout = Duration.ofSeconds(visibilityTimeout);
-            }
-        } else {
-            messageVisibilityTimeout =
-                Duration.ofSeconds(
-                    Integer.parseInt(placeholderResolver.resolvePlaceholders(annotation.messageVisibilityTimeoutInSecondsString()))
-                );
-        }
-
-        return () -> messageVisibilityTimeout;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -210,8 +115,7 @@ public class QueueListenerParser {
      * @see BatchingMessageListenerContainerProperties#processAnyExtraRetrievedMessagesOnShutdown() () for more details
      */
     protected Supplier<Boolean> tryAndProcessAnyExtraRetrievedMessagesOnShutdownSupplier(final QueueListener annotation) {
-        final boolean tryAndProcessAnyExtraRetrievedMessagesOnShutdown = annotation.processAnyExtraRetrievedMessagesOnShutdown();
-        return () -> tryAndProcessAnyExtraRetrievedMessagesOnShutdown;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -224,7 +128,6 @@ public class QueueListenerParser {
      * @see BatchingMessageListenerContainerProperties#interruptThreadsProcessingMessagesOnShutdown() for more details
      */
     protected Supplier<Boolean> interruptThreadsProcessingMessagesOnShutdownSupplier(final QueueListener annotation) {
-        final boolean interruptThreadsProcessingMessagesOnShutdown = annotation.interruptThreadsProcessingMessagesOnShutdown();
-        return () -> interruptThreadsProcessingMessagesOnShutdown;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

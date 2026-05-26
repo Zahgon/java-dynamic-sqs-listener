@@ -20,17 +20,16 @@ import software.amazon.awssdk.services.sqs.model.SendMessageRequest;
 public class ScheduledMessageProducer {
 
     private final SqsAsyncClient sqsAsyncClient;
+
     private final SnsAsyncClient snsAsyncClient;
+
     private final String queueUrl;
+
     private final String snsArn;
+
     private final AtomicInteger count = new AtomicInteger();
 
-    public ScheduledMessageProducer(
-        final SqsAsyncClient sqsAsyncClient,
-        final SnsAsyncClient snsAsyncClient,
-        @Value("${sqs.queue.url}") final String queueUrl,
-        @Value("${sns.arn}") final String snsArn
-    ) {
+    public ScheduledMessageProducer(final SqsAsyncClient sqsAsyncClient, final SnsAsyncClient snsAsyncClient, @Value("${sqs.queue.url}") final String queueUrl, @Value("${sns.arn}") final String snsArn) {
         this.sqsAsyncClient = sqsAsyncClient;
         this.snsAsyncClient = snsAsyncClient;
         this.queueUrl = queueUrl;
@@ -39,23 +38,11 @@ public class ScheduledMessageProducer {
 
     @Scheduled(initialDelay = 1_000, fixedDelay = 10_000)
     public void addMessageDirectlyToSqs() {
-        final Segment segment = AWSXRay.beginSegment("some-other-service");
-        AWSXRay.beginSubsegment("send-to-sqs");
-        log.info("SQS Trace ID: {}", segment.getTraceId());
-        final int currentValue = count.incrementAndGet();
-        sqsAsyncClient.sendMessage(SendMessageRequest.builder().queueUrl(queueUrl).messageBody("from-direct-sqs-" + currentValue).build());
-        AWSXRay.endSubsegment();
-        AWSXRay.endSegment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Scheduled(initialDelay = 6_000, fixedDelay = 10_000)
     public void addMessageToSns() {
-        final Segment segment = AWSXRay.beginSegment("some-other-service");
-        AWSXRay.beginSubsegment("send-to-sns");
-        log.info("SNS Trace ID: {}", segment.getTraceId());
-        final String uuid = UUID.randomUUID().toString();
-        snsAsyncClient.publish(builder -> builder.message("SNS message with UUID: " + uuid).topicArn(snsArn));
-        AWSXRay.endSubsegment();
-        AWSXRay.endSegment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -9,9 +9,10 @@ import software.amazon.awssdk.services.sqs.model.CreateQueueResponse;
 public class CreateRandomQueueResponse {
 
     CreateQueueResponse response;
+
     String queueName;
 
     public String queueUrl() {
-        return response.queueUrl();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
